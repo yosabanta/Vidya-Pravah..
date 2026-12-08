@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gate Pass Details &amp; QR — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <main id="gp-qr-root" style="max-width:680px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Gate Pass Details & QR',
+        activeNav: 'gate-pass',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'My Gate Passes', path: 'pages/student/my-gate-passes.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const pass = id ? await VP.gatePasses.getPassById(id) : null;
+      const root = document.getElementById('gp-qr-root');
+
+      if (!pass || pass.studentId !== user.id) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('qr_code_2', 'Gate Pass Not Found', 'Select a gate pass from your list.', '<a href="./my-gate-passes.html" class="btn btn-primary btn-sm">My Gate Passes</a>')}</div>`;
+        return;
+      }
+
+      const displayStatus = pass.qrUsed ? 'ALREADY_USED' : pass.status;
+      root.innerHTML = `
+        <div class="card card-lg items-center text-center" style="gap:20px;">
+          <div class="flex items-center gap-2">
+            <span class="mono-md text-secondary">${esc(pass.id)}</span>
+            ${VP.ui.statusBadge(displayStatus)}
+          </div>
+          <h2 class="headline-lg text-main">${esc(pass.reason)}</h2>
+
+          ${pass.status === 'APPROVED' && pass.qrToken ? `
+            <div id="qr-render" class="qr-box"></div>
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-center gap-2 flex-wrap">
+                <span class="mono-md text-secondary">TOKEN: ${esc(pass.qrToken)}</span>
+                <button type="button" id="copy-tok-btn" class="btn btn-secondary btn-sm">Copy Token</button>
+              </div>
+              <span class="body-sm text-muted">${esc(pass.studentName)} (${esc(pass.studentRoll)}) · ${esc(pass.hostel)}</span>
+            </div>
+          ` : pass.status === 'APPROVED' ? `
+            <div class="alert alert-info w-full">
+              <span class="material-symbols-outlined">qr_code_2</span>
+              <span style="text-align:left;">Approved gate pass record without an active QR token (approve a Pending pass via Warden portal to generate a live single-use QR token).</span>
+            </div>
+          ` : `
+            <div class="alert ${pass.status === 'REJECTED' ? 'alert-danger' : 'alert-warning'} w-full">
+              <span class="material-symbols-outlined">${pass.status === 'REJECTED' ? 'cancel' : 'hourglass_top'}</span>
+              <span style="text-align:left;">
+                ${pass.status === 'REJECTED'
+                  ? 'This request was rejected by the Warden. Remarks: ' + esc(pass.wardenRemarks || 'None')
+                  : 'Waiting for Warden approval. A one-time QR code will be generated once approved.'}
+              </span>
+            </div>
+          `}
+
+          <div class="grid-2 w-full" style="text-align:left;">
+            <div class="card-muted">
+              <div class="label-sm text-muted">Departure</div>
+              <div class="mono-sm text-main mt-1">${VP.ui.formatDateTime(pass.departureAt)}</div>
+            </div>
+            <div class="card-muted">
+              <div class="label-sm text-muted">Expected Return</div>
+              <div class="mono-sm text-main mt-1">${VP.ui.formatDateTime(pass.expectedReturnAt)}</div>
+            </div>
+            <div class="card-muted" style="grid-column:1 / -1;">
+              <div class="label-sm text-muted">Destination &amp; Notes</div>
+              <div class="body-sm text-main mt-1">${esc(pass.destination)}</div>
+            </div>
+          </div>
+
+          <p class="body-sm text-muted">
+            Present this QR to the Security Guard at the main gate. Once scanned, the token is permanently consumed by the backend.
+          </p>
+        </div>
+      `;
+
+      if (pass.status === 'APPROVED' && pass.qrToken) {
+        try {
+          const qrData = await VP.gatePasses.getPassQr(pass.id);
+          VP.ui.renderServerQR(document.getElementById('qr-render'), qrData, pass.qrToken);
+        } catch (err) {
+          VP.ui.renderQR(document.getElementById('qr-render'), pass.qrToken);
+        }
+        document.getElementById('copy-tok-btn')?.addEventListener('click', () => {
+          navigator.clipboard?.writeText(pass.qrToken);
+          VP.ui.showToast('Gate pass QR token copied.', 'info');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

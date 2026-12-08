@@ -1,0 +1,43 @@
+# Environment, secrets & local development credentials
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/DEV_CREDENTIALS.md
+DEV_CREDENTIALS.md
+
+# Local databases & JS dependency artifacts
+*.db
+*.sqlite
+*.sqlite3
+node_modules/
+.playwright-mcp/
+tmp/
+*.tmp
+
+# Python virtual environments & bytecode caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Downloaded face-api.js neural network model weights (fetched locally via setup script)
+frontend/models/
+*.shard1
+*.shard2
+
+# IDE / OS generated files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

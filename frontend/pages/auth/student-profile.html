@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile &amp; Privacy — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <section class="card">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="prof-avatar" class="avatar-circle" style="width:56px;height:56px;font-size:18px;">VP</div>
+            <div>
+              <h2 id="prof-name" class="headline-lg text-main">—</h2>
+              <p id="prof-sub" class="body-md text-muted">—</p>
+            </div>
+          </div>
+          <span id="prof-res-badge" class="badge badge-secondary">—</span>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h3 class="headline-md text-main">Academic &amp; Identity</h3>
+          <div class="divide-list">
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Roll Number</span><span id="p-roll" class="mono-sm text-secondary">—</span></div>
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Registration ID</span><span id="p-reg" class="mono-sm text-main">—</span></div>
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Institutional Email</span><span id="p-email" class="body-sm text-main">—</span></div>
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Emergency Contact</span><span id="p-phone" class="mono-sm text-main">—</span></div>
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Current CGPA</span><span id="p-cgpa" class="mono-sm text-secondary">—</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="headline-md text-main">Biometric Privacy &amp; Hostel Status</h3>
+          <div class="divide-list">
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Residence Category</span><span id="p-res" class="body-sm text-main">—</span></div>
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Biometric Consent</span><span id="p-consent">—</span></div>
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Face Descriptor</span><span id="p-face">—</span></div>
+            <div class="flex justify-between" style="padding:10px 0;"><span class="body-sm text-muted">Target Placement Role</span><span id="p-role" class="body-sm text-main">—</span></div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-4 border-top">
+            <a href="../student/face-enrollment-consent.html" class="btn btn-secondary btn-sm">Manage Biometric Enrollment</a>
+            <a href="../student/face-data-deletion.html" class="btn btn-danger btn-sm">Withdraw Consent / Delete Face Data</a>
+            <a href="../student/activity-history.html" class="btn btn-ghost btn-sm">Activity History</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Student Profile & Privacy',
+        activeNav: 'profile',
+        allowedRoles: ['STUDENT'],
+        headerActionsHtml: `<a href="${VP.router.resolvePath('pages/auth/edit-student-profile.html')}" class="btn btn-primary btn-sm">Edit Profile</a>`
+      });
+      if (!user) return;
+
+      document.getElementById('prof-avatar').textContent = VP.auth.getInitials(user.fullName);
+      document.getElementById('prof-name').textContent = user.fullName;
+      document.getElementById('prof-sub').textContent = `${user.department || 'General'} · Roll ${user.rollNumber || 'N/A'}`;
+      const resLabel = user.studentType === 'HOSTELER' ? `Hosteler · ${user.hostel || 'H1'}` : 'Day Scholar';
+      document.getElementById('prof-res-badge').textContent = resLabel;
+
+      document.getElementById('p-roll').textContent = user.rollNumber || '—';
+      document.getElementById('p-reg').textContent = user.registrationNumber || '—';
+      document.getElementById('p-email').textContent = user.email;
+      document.getElementById('p-phone').textContent = user.phone || 'Not set';
+      document.getElementById('p-cgpa').textContent = user.cgpa ? Number(user.cgpa).toFixed(2) : 'Not entered';
+      document.getElementById('p-res').textContent = resLabel;
+      document.getElementById('p-consent').innerHTML = user.biometricConsent
+        ? '<span class="badge badge-success">Granted</span>'
+        : '<span class="badge badge-warning">Withdrawn / Not Given</span>';
+      document.getElementById('p-face').innerHTML = Array.isArray(user.faceDescriptor)
+        ? '<span class="badge badge-success">Enrolled (128-d Vector Only)</span>'
+        : '<span class="badge badge-neutral">Not Enrolled</span>';
+
+      const roles = await VP.placement.getRoles();
+      const targetRole = roles.find(r => r.id === user.targetRoleId);
+      document.getElementById('p-role').textContent = targetRole ? targetRole.name : 'Not selected';
+    })();
+  </script>
+</body>
+</html>

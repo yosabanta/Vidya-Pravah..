@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Readiness Dashboard — VidyaPravah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#07070F',
+        'on-background': '#F5F3FF',
+        'surface': '#11111F',
+        'on-surface': '#F5F3FF',
+        'surface-elevated': '#18182D',
+        'on-surface-elevated': '#F5F3FF',
+        'surface-muted': '#0C0C18',
+        'on-surface-muted': '#9CA3C7',
+        'border': '#2A2A4A',
+        'outline': '#2A2A4A',
+        'text-muted': '#9CA3C7',
+        'primary': '#FF2E97',
+        'on-primary': '#07070F',
+        'primary-container': '#3B0D27',
+        'on-primary-container': '#FFD6E8',
+        'secondary': '#00E5FF',
+        'on-secondary': '#07070F',
+        'secondary-container': '#08303B',
+        'on-secondary-container': '#CCF9FF',
+        'success': '#39FF14',
+        'on-success': '#07070F',
+        'success-container': '#0E3308',
+        'on-success-container': '#D4FFCC',
+        'warning': '#FFE600',
+        'on-warning': '#07070F',
+        'warning-container': '#332E05',
+        'on-warning-container': '#FFF9CC',
+        'danger': '#E11D48',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#3B0816',
+        'on-danger-container': '#FFD6E0',
+        'glow-accent': '#B026FF',
+        'on-glow-accent': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;overflow:hidden;white-space:nowrap;vertical-align:middle;}</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex sticky top-0 min-h-[1024px] w-[260px] shrink-0 bg-surface border-r border-border flex-col p-4 gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center gap-3 px-2 pt-1"><div class="w-9 h-9 rounded bg-primary-container border border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-primary">hub</span></div><div><div class="font-headline text-headline-sm text-on-surface">VidyaPravah</div><div class="font-label text-label-sm text-on-surface-muted">Student Portal</div></div></div>
+      <nav class="flex flex-col gap-1">
+        <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-md">Dashboard</span></a>
+        <a href="#placement" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container/70 border border-primary/50 text-on-surface"><span class="material-symbols-outlined text-[20px] text-primary">insights</span><span class="font-label text-label-lg">Placement Readiness</span></a>
+        <a href="../skill-inventory/SkillInventoryAssessment.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-md">Skill Inventory</span></a>
+        <a href="../skill-gap/SkillGapAnalysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">analytics</span><span class="font-label text-label-md">Skill-Gap Analysis</span></a>
+        <a href="../recommended-courses/RecommendedCourses.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">school</span><span class="font-label text-label-md">Recommended Courses</span></a>
+        <a href="../learning-progress/LearningProgress.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label text-label-md">Learning Progress</span></a>
+      </nav>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-4 sm:px-6 flex items-center justify-between">
+        <h1 class="font-headline text-headline-md text-on-surface">Placement Readiness</h1>
+        <select aria-label="Target job role" class="px-3 py-1.5 rounded bg-background border border-border text-secondary font-label text-label-md">
+          <option selected>Target Role: Backend Engineer</option>
+          <option>Target Role: Full-Stack Developer</option>
+          <option>Target Role: Data Analyst</option>
+        </select>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1440px] mx-auto p-4 sm:p-6 flex flex-col gap-6">
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article class="bg-surface border border-border rounded-md p-6 flex flex-col justify-between gap-3">
+            <span class="font-label text-label-md text-on-surface-muted">Skill-Match Readiness</span>
+            <div class="flex items-baseline justify-between"><span class="font-headline text-display-lg text-secondary tabular-nums">76%</span><span class="font-mono text-mono-sm text-on-surface-muted">38 / 50 weights</span></div>
+            <div class="w-full h-2 rounded-full bg-background overflow-hidden"><div class="h-full bg-secondary rounded-full" style="width:76%"></div></div>
+            <p class="font-mono text-mono-sm text-on-surface-muted">Formula: Matched skill weights / Total required weights × 100</p>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-6 flex flex-col justify-between gap-3">
+            <span class="font-label text-label-md text-on-surface-muted">Academic CGPA (Separate)</span>
+            <div class="flex items-baseline justify-between"><span class="font-headline text-display-lg text-on-surface tabular-nums">8.42</span><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Criteria Met</span></div>
+            <p class="font-body text-body-sm text-on-surface-muted">CGPA is tracked independently and is never combined into the skill-match percentage.</p>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-6 flex flex-col justify-between gap-3">
+            <span class="font-label text-label-md text-on-surface-muted">Missing Required Skills</span>
+            <div class="flex items-baseline justify-between"><span class="font-headline text-display-lg text-warning tabular-nums">3</span><a href="../skill-gap/SkillGapAnalysis.html" class="font-label text-label-md text-secondary hover:underline">Analyze Gaps →</a></div>
+            <p class="font-body text-body-sm text-on-surface-muted">Docker Containers, Redis Caching, System Design</p>
+          </article>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-md text-on-surface">Matched Required Skills</h2>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm">Node.js / Express (Weight 12)</span>
+              <span class="px-3 py-1.5 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm">PostgreSQL &amp; SQL (Weight 10)</span>
+              <span class="px-3 py-1.5 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm">REST API Design (Weight 8)</span>
+              <span class="px-3 py-1.5 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm">Git &amp; CI Workflows (Weight 8)</span>
+            </div>
+          </section>
+
+          <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-md text-on-surface">Missing Skills (Action Required)</h2>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-full bg-danger-container text-on-danger-container border border-danger/40 font-label text-label-sm">Docker Containers (Weight 5)</span>
+              <span class="px-3 py-1.5 rounded-full bg-danger-container text-on-danger-container border border-danger/40 font-label text-label-sm">Redis Caching (Weight 4)</span>
+              <span class="px-3 py-1.5 rounded-full bg-warning-container text-on-warning-container border border-warning/30 font-label text-label-sm">System Design Basics (Weight 3)</span>
+            </div>
+            <a href="../recommended-courses/RecommendedCourses.html" class="self-start px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md shadow-[0_0_18px_rgba(255,46,151,0.28)]">Browse Recommended Courses</a>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

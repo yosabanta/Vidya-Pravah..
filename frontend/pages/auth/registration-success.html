@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Submitted — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div class="public-shell">
+    <header class="public-container flex items-center justify-between">
+      <a href="../../index.html" class="brand-lockup">
+        <div class="brand-icon"><span class="material-symbols-outlined" style="font-size:20px;">hub</span></div>
+        <span class="headline-sm text-main">VidyaPravah</span>
+      </a>
+    </header>
+
+    <main class="auth-card-wrap">
+      <div class="card card-lg items-center text-center" style="gap:20px;">
+        <div class="empty-state-icon" style="background:var(--success-container);border-color:rgba(57,255,20,0.4);color:var(--color-success);">
+          <span class="material-symbols-outlined" style="font-size:28px;">check_circle</span>
+        </div>
+        <span class="badge badge-success">Prototype Account Created</span>
+        <h1 class="headline-lg text-main">Registration Submitted</h1>
+        <p id="reg-summary" class="body-md text-muted">
+          Your student account has been saved to local prototype storage. You may now sign in and explore the Student Portal.
+        </p>
+        <div class="flex flex-col gap-3 w-full">
+          <button type="button" id="continue-portal-btn" class="btn btn-primary w-full hidden">Continue to Student Portal</button>
+          <a href="./login.html" class="btn btn-secondary w-full">Sign In with Credentials</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="public-container text-center body-sm text-muted">VidyaPravah · Midnight Current UI</footer>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.auth.fetchCurrentUser();
+      if (user) {
+        const typeText = user.studentType === 'HOSTELER' ? ('Hosteler · ' + (user.hostel || 'H1')) : 'Day Scholar';
+        document.getElementById('reg-summary').textContent =
+          `Registered ${user.fullName} (${user.rollNumber || user.email}) as ${typeText}.`;
+        const btn = document.getElementById('continue-portal-btn');
+        btn.classList.remove('hidden');
+        btn.addEventListener('click', function () {
+          if (user.biometricConsent) {
+            VP.router.goTo('pages/student/face-enrollment.html');
+          } else {
+            VP.router.goTo('pages/student/dashboard.html');
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

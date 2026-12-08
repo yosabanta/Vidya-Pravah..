@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Enrollment &amp; Biometric Consent — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:780px;">
+      <section class="card card-lg" style="gap:18px;">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="headline-lg text-main">Informed Biometric Consent (v1.0)</h2>
+          <span id="consent-status-badge" class="badge badge-neutral">Checking...</span>
+        </div>
+
+        <ul class="list-disc flex flex-col gap-2 body-md text-muted">
+          <li><strong class="text-main">Purpose Limitation:</strong> Biometric templates are used solely to verify your identity during classroom/lab attendance check-ins.</li>
+          <li><strong class="text-main">What Is Collected:</strong> Camera frames stay in browser memory via <code>face-api.js</code>; raw face photographs are discarded immediately and never uploaded. Three natural captures are averaged into a single 128-number embedding vector.</li>
+          <li><strong class="text-main">Encrypted Storage:</strong> Your embedding is encrypted on the backend using AES-256-GCM bound to your student ID and never stored in browser <code>localStorage</code> or <code>sessionStorage</code>.</li>
+          <li><strong class="text-main">Optional &amp; Revocable:</strong> Biometric enrollment is optional. You will not be penalized for declining, and you can withdraw consent or permanently delete your encrypted template at any time.</li>
+          <li><strong class="text-main">Privacy &amp; Compliance Notice:</strong> This system applies data minimization and consent controls inspired by privacy frameworks, but institutional deployment remains responsible for full regulatory compliance.</li>
+        </ul>
+
+        <div id="consent-meta" class="mono-sm text-muted"></div>
+
+        <label class="card-muted flex items-start gap-3" style="cursor:pointer;">
+          <input id="consent-check" type="checkbox" class="checkbox" style="margin-top:2px;">
+          <span class="label-md text-main">I have read the notice above and explicitly consent (Consent v1.0) to browser-based face embedding extraction and encrypted storage for attendance verification.</span>
+        </label>
+
+        <div class="flex flex-wrap justify-between gap-3 pt-4 border-top">
+          <a href="./face-data-deletion.html" class="btn btn-danger btn-sm">Withdraw Consent / Delete Data</a>
+          <div class="flex gap-3">
+            <a href="./attendance-history.html" class="btn btn-secondary">Decline</a>
+            <button type="button" id="proceed-cam-btn" disabled class="btn btn-primary">Grant Consent &amp; Continue</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Face Enrollment & Biometric Consent',
+        activeNav: 'attendance',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Attendance', path: 'pages/student/attendance-history.html' }
+      });
+      if (!user) return;
+
+      const cb = document.getElementById('consent-check');
+      const btn = document.getElementById('proceed-cam-btn');
+      const badge = document.getElementById('consent-status-badge');
+      const meta = document.getElementById('consent-meta');
+
+      const bioStatus = await VP.attendance.getBiometricStatus();
+      cb.checked = Boolean(bioStatus.consent_given);
+      btn.disabled = !cb.checked;
+      badge.className = `badge ${bioStatus.consent_given ? 'badge-success' : 'badge-warning'}`;
+      badge.textContent = bioStatus.enrollment_status || (bioStatus.consent_given ? 'Consent Granted' : 'Not Enrolled');
+      if (bioStatus.consent_timestamp) {
+        meta.textContent = `Last consent update: ${VP.ui.formatDateTime(bioStatus.consent_timestamp)} (${bioStatus.consent_version || 'v1.0'})`;
+      }
+
+      cb.addEventListener('change', () => {
+        btn.disabled = !cb.checked;
+      });
+
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          await VP.attendance.setBiometricConsent(true);
+          const reenrollParam = bioStatus.enrollment_status === 'Enrolled' ? '?mode=reenroll' : '';
+          VP.router.goTo(`pages/student/face-enrollment.html${reenrollParam}`);
+        } catch (err) {
+          VP.ui.showToast(err.message || 'Could not record consent.', 'danger');
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

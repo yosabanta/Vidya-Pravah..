@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Tower Dashboard — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Campus Operations Control Tower</h2>
+          <p class="body-md text-muted">Live metrics calculated from local prototype records across users, complaints, SLA, gate passes, and placement readiness.</p>
+        </div>
+        <span class="badge badge-success"><span class="badge-dot"></span>8 Institutional Roles Configured</span>
+      </div>
+
+      <section class="grid-kpis">
+        <article class="kpi-card">
+          <div class="flex justify-between"><span class="label-md text-muted">Campus Users</span><span class="material-symbols-outlined text-secondary">groups</span></div>
+          <div><div id="k-users" class="kpi-value text-main">0</div><span id="k-pending-u" class="body-sm text-muted">0 pending approval</span></div>
+        </article>
+        <article class="kpi-card">
+          <div class="flex justify-between"><span class="label-md text-muted">SLA Compliance</span><span class="material-symbols-outlined text-success">verified</span></div>
+          <div><div id="k-sla" class="kpi-value text-main">100%</div><span id="k-overdue" class="body-sm text-muted">0 overdue complaints</span></div>
+        </article>
+        <article class="kpi-card">
+          <div class="flex justify-between"><span class="label-md text-muted">Gate Passes</span><span class="material-symbols-outlined text-primary">qr_code_2</span></div>
+          <div><div id="k-gp" class="kpi-value text-main">0</div><span id="k-gp-sub" class="body-sm text-muted">0 pending warden</span></div>
+        </article>
+        <article class="kpi-card">
+          <div class="flex justify-between"><span class="label-md text-muted">Avg Placement Readiness</span><span class="material-symbols-outlined text-warning">trending_up</span></div>
+          <div><div id="k-place" class="kpi-value text-main">0%</div><span id="k-roles" class="body-sm text-muted">0 job roles mapped</span></div>
+        </article>
+      </section>
+
+      <div class="grid-12">
+        <section class="table-card col-span-7">
+          <div class="table-toolbar">
+            <div>
+              <h3 class="headline-md text-main">Pending &amp; Recent Users</h3>
+              <p class="body-sm text-muted">Approve pending accounts or manage roles.</p>
+            </div>
+            <a href="./users.html" class="label-md text-secondary">View All Users →</a>
+          </div>
+          <div id="ct-users-wrap" class="table-wrap"></div>
+        </section>
+
+        <section class="card col-span-5">
+          <h3 class="headline-md text-main">Quick Admin Actions</h3>
+          <div class="grid-2">
+            <a href="./create-edit-user.html" class="card-interactive" style="flex-direction:column;align-items:flex-start;gap:6px;">
+              <span class="material-symbols-outlined text-primary">person_add</span>
+              <span class="label-md text-main">Provision User</span>
+              <span class="body-sm text-muted">Add any of the 8 roles</span>
+            </a>
+            <a href="./sla-monitoring.html" class="card-interactive" style="flex-direction:column;align-items:flex-start;gap:6px;">
+              <span class="material-symbols-outlined text-secondary">speed</span>
+              <span class="label-md text-main">SLA Policies</span>
+              <span class="body-sm text-muted">Set resolution hours</span>
+            </a>
+            <a href="./cohort-readiness.html" class="card-interactive" style="flex-direction:column;align-items:flex-start;gap:6px;">
+              <span class="material-symbols-outlined text-success">groups</span>
+              <span class="label-md text-main">Cohort Readiness</span>
+              <span class="body-sm text-muted">Placement summaries</span>
+            </a>
+            <a href="./courses.html" class="card-interactive" style="flex-direction:column;align-items:flex-start;gap:6px;">
+              <span class="material-symbols-outlined text-warning">school</span>
+              <span class="label-md text-main">Course Catalog</span>
+              <span class="body-sm text-muted">Manage real courses</span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div>
+            <h3 class="headline-md text-main">Biometric Enrollment Status (Sanitized Audit View)</h3>
+            <p class="body-sm text-muted">Templates remain AES-256-GCM encrypted in MongoDB and are never exposed to administrators.</p>
+          </div>
+          <span id="bio-enrolled-count" class="badge badge-secondary">0 Enrolled</span>
+        </div>
+        <div id="ct-bio-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Control Tower Dashboard',
+        activeNav: 'dashboard',
+        allowedRoles: ['ADMIN'],
+        headerActionsHtml: `<a href="${VP.router.resolvePath('pages/admin/users.html')}" class="btn btn-primary btn-sm">Manage Users</a>`
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+
+      async function render() {
+        const [users, cmps, passes, roles] = await Promise.all([
+          VP.auth.getUsers(),
+          VP.complaints.getAll(),
+          VP.gatePasses.getAllPasses(),
+          VP.placement.getRoles()
+        ]);
+        const pendingUsers = users.filter(u => u.status === 'PENDING' || u.status === 'INACTIVE');
+        document.getElementById('k-users').textContent = users.length;
+        document.getElementById('k-pending-u').textContent = `${pendingUsers.length} inactive/pending`;
+
+        const overdue = cmps.filter(c => VP.ui.isComplaintOverdue(c)).length;
+        const compliance = cmps.length ? Math.round(((cmps.length - overdue) / cmps.length) * 100) : 100;
+        document.getElementById('k-sla').textContent = `${compliance}%`;
+        document.getElementById('k-overdue').textContent = `${overdue} overdue of ${cmps.length} total`;
+
+        document.getElementById('k-gp').textContent = passes.length;
+        document.getElementById('k-gp-sub').textContent = `${passes.filter(p => p.status === 'PENDING').length} pending warden`;
+
+        const students = users.filter(u => u.role === 'STUDENT');
+        let avg = 0;
+        if (students.length) {
+          const scores = await Promise.all(students.map(s => VP.placement.getStudentReadiness(s).then(r => r.score).catch(() => 0)));
+          avg = Math.round(scores.reduce((a, b) => a + b, 0) / students.length);
+        }
+        document.getElementById('k-place').textContent = `${avg}%`;
+        document.getElementById('k-roles').textContent = `${roles.length} job roles mapped`;
+
+        const displayUsers = (pendingUsers.length ? pendingUsers : users).slice(0, 5);
+        const wrap = document.getElementById('ct-users-wrap');
+        wrap.innerHTML = displayUsers.length
+          ? `<table class="data-table"><thead><tr><th>Name</th><th>Role</th><th>Status</th><th class="text-right">Action</th></tr></thead><tbody>
+              ${displayUsers.map(u => `<tr>
+                <td><div class="label-md text-main">${esc(u.fullName)}</div><div class="mono-sm text-muted">${esc(u.email)}</div></td>
+                <td><span class="badge badge-secondary">${esc(u.role)}</span></td>
+                <td>${VP.ui.statusBadge(u.status)}</td>
+                <td class="text-right">${u.status !== 'ACTIVE'
+                  ? `<button type="button" class="btn btn-success btn-sm approve-u" data-id="${esc(u.id)}">Activate</button>`
+                  : `<a href="./create-edit-user.html?id=${encodeURIComponent(u.id)}" class="label-md text-secondary">Edit</a>`}</td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('groups', 'No users found', 'Create campus accounts in User Management.');
+
+        wrap.querySelectorAll('.approve-u').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await VP.auth.updateUserByAdmin(btn.dataset.id, { status: 'active' });
+            VP.ui.showToast('User activated.', 'success');
+            await render();
+          });
+        });
+
+        const bioRows = await VP.attendance.getAdminBiometricOverview().catch(() => []);
+        const enrolledTotal = bioRows.filter(b => b.enrollment_status === 'Enrolled').length;
+        document.getElementById('bio-enrolled-count').textContent = `${enrolledTotal} Enrolled`;
+        const bioWrap = document.getElementById('ct-bio-wrap');
+        bioWrap.innerHTML = bioRows.length
+          ? `<table class="data-table"><thead><tr><th>Student</th><th>Roll No</th><th>Consent</th><th>Enrollment Status</th><th>Updated</th></tr></thead><tbody>
+              ${bioRows.slice(0, 8).map(b => `<tr>
+                <td class="label-md text-main">${esc(b.student_name)}</td>
+                <td class="mono-sm text-secondary">${esc(b.roll_number || '—')}</td>
+                <td>${b.consent_given ? `<span class="badge badge-success">Granted (${esc(b.consent_version || 'v1.0')})</span>` : '<span class="badge badge-warning">No</span>'}</td>
+                <td>${VP.ui.statusBadge(b.enrollment_status)}</td>
+                <td class="mono-sm text-muted">${VP.ui.formatDateTime(b.updated_at)}</td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('face', 'No student accounts registered', 'Student biometric enrollment status metadata will appear here.');
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

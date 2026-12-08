@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Attendance Report — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Final Attendance Report</h2>
+          <p class="body-md text-muted">Review final attendance records by session and export CSV.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="fr-sess-sel" class="select" style="width:auto;" aria-label="Select session"></select>
+          <a id="fr-export-link" href="./csv-export.html" class="btn btn-primary btn-sm">Export Attendance CSV</a>
+        </div>
+      </div>
+
+      <section class="table-card">
+        <div id="fr-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const teacher = await VP.nav.mountShell({
+        title: 'Final Attendance Report',
+        activeNav: 'final-report',
+        allowedRoles: ['TEACHER']
+      });
+      if (!teacher) return;
+      const esc = VP.ui.escapeHtml;
+      const sessions = await VP.attendance.getSessions();
+      const sel = document.getElementById('fr-sess-sel');
+      const paramId = VP.router.getParam('id');
+
+      if (!sessions.length) {
+        sel.innerHTML = '<option value="">No sessions yet</option>';
+        document.getElementById('fr-export-link').classList.add('hidden');
+        document.getElementById('fr-wrap').innerHTML = VP.ui.emptyState('summarize', 'No attendance sessions created', 'Create an attendance session to view reports and export CSV.', '<a href="./create-session.html" class="btn btn-primary btn-sm">Create Session</a>');
+        return;
+      }
+
+      sel.innerHTML = sessions.map(s => `<option value="${esc(s.id)}" ${s.id === paramId ? 'selected' : ''}>${esc(s.subject)} (${esc(s.className)}) — ${esc(s.id)}</option>`).join('');
+
+      async function render() {
+        const sid = sel.value;
+        document.getElementById('fr-export-link').href = `./csv-export.html?id=${encodeURIComponent(sid)}`;
+        const recs = (await VP.attendance.getRecords()).filter(r => r.sessionId === sid);
+        const wrap = document.getElementById('fr-wrap');
+        wrap.innerHTML = recs.length
+          ? `<table class="data-table"><thead><tr><th>Student Name</th><th>Roll Number</th><th>Subject</th><th>Class</th><th>Time</th><th>Status</th></tr></thead><tbody>
+              ${recs.map(r => `<tr>
+                <td class="label-md text-main">${esc(r.studentName)}</td>
+                <td class="mono-sm text-secondary">${esc(r.studentRoll)}</td>
+                <td class="body-sm text-muted">${esc(r.subject)}</td>
+                <td class="body-sm text-muted">${esc(r.className)}</td>
+                <td class="mono-sm text-muted">${VP.ui.formatDateTime(r.checkedInAt)}</td>
+                <td>${VP.ui.statusBadge(r.status)}</td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('summarize', 'No check-ins recorded for this session', 'Students who verify attendance for this session will appear here.');
+      }
+
+      sel.addEventListener('change', () => { render(); });
+      await render();
+    })();
+  </script>
+</body>
+</html>

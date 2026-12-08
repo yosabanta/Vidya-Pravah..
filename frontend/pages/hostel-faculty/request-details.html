@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel Request Details — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="hfd-root" style="max-width:960px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Hostel Request Details',
+        activeNav: 'requests',
+        allowedRoles: ['HOSTEL_FACULTY'],
+        breadcrumb: { label: 'Assigned Requests', path: 'pages/hostel-faculty/requests.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const root = document.getElementById('hfd-root');
+
+      async function render() {
+        const cmp = id ? await VP.complaints.getById(id) : null;
+        if (!cmp) {
+          root.innerHTML = `<div class="card">${VP.ui.emptyState('assignment', 'Request Not Found', 'Select a hostel request from your list.', '<a href="./requests.html" class="btn btn-primary btn-sm">Back to Requests</a>')}</div>`;
+          return;
+        }
+        root.innerHTML = `
+          <div class="grid-12">
+            <section class="card col-span-7">
+              <div class="flex items-center justify-between gap-2">
+                <span class="mono-md text-secondary">${esc(cmp.id)}</span>
+                ${VP.ui.statusBadge(VP.complaints.effectiveStatus(cmp))}
+              </div>
+              <h2 class="headline-lg text-main">${esc(cmp.subject)}</h2>
+              <p class="body-md text-muted">${esc(cmp.description)}</p>
+              <div class="card-muted">
+                <div class="body-sm text-muted">Student: <strong class="text-main">${esc(cmp.studentName)}</strong> (${esc(cmp.studentRoll)}) · ${esc(cmp.studentHostel)}</div>
+                <div class="mono-sm text-muted mt-1">SLA Deadline: ${VP.ui.formatDateTime(cmp.slaDeadline)}</div>
+              </div>
+            </section>
+            <form id="hf-upd-form" class="card col-span-5">
+              <h3 class="headline-md text-main">Update Status &amp; Resolution</h3>
+              <div class="form-group">
+                <label for="hf-st" class="form-label">Status</label>
+                <select id="hf-st" class="select">
+                  <option value="ASSIGNED" ${cmp.status === 'ASSIGNED' ? 'selected' : ''}>ASSIGNED</option>
+                  <option value="IN_PROGRESS" ${cmp.status === 'IN_PROGRESS' ? 'selected' : ''}>IN_PROGRESS</option>
+                  <option value="RESOLVED" ${cmp.status === 'RESOLVED' ? 'selected' : ''}>RESOLVED</option>
+                  <option value="REJECTED" ${cmp.status === 'REJECTED' ? 'selected' : ''}>REJECTED</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="hf-notes" class="form-label">Resolution Notes</label>
+                <textarea id="hf-notes" rows="4" class="textarea" placeholder="Record hostel resolution details...">${esc(cmp.resolutionNotes || '')}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Update</button>
+            </form>
+          </div>
+        `;
+
+        document.getElementById('hf-upd-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await VP.complaints.updateStatus(cmp.id, document.getElementById('hf-st').value, document.getElementById('hf-notes').value, user);
+          VP.ui.showToast('Hostel request updated.', 'success');
+          await render();
+        });
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

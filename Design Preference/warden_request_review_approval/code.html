@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warden Request Review — VidyaPravah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#07070F',
+        'on-background': '#F5F3FF',
+        'surface': '#11111F',
+        'on-surface': '#F5F3FF',
+        'surface-elevated': '#18182D',
+        'on-surface-elevated': '#F5F3FF',
+        'surface-muted': '#0C0C18',
+        'on-surface-muted': '#9CA3C7',
+        'border': '#2A2A4A',
+        'outline': '#2A2A4A',
+        'text-muted': '#9CA3C7',
+        'primary': '#FF2E97',
+        'on-primary': '#07070F',
+        'primary-container': '#3B0D27',
+        'on-primary-container': '#FFD6E8',
+        'secondary': '#00E5FF',
+        'on-secondary': '#07070F',
+        'secondary-container': '#08303B',
+        'on-secondary-container': '#CCF9FF',
+        'success': '#39FF14',
+        'on-success': '#07070F',
+        'success-container': '#0E3308',
+        'on-success-container': '#D4FFCC',
+        'warning': '#FFE600',
+        'on-warning': '#07070F',
+        'warning-container': '#332E05',
+        'on-warning-container': '#FFF9CC',
+        'danger': '#E11D48',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#3B0816',
+        'on-danger-container': '#FFD6E0',
+        'glow-accent': '#B026FF',
+        'on-glow-accent': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;overflow:hidden;white-space:nowrap;vertical-align:middle;}</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex sticky top-0 min-h-[1024px] w-[260px] shrink-0 bg-surface border-r border-border flex-col p-4 gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center gap-3 px-2 pt-1"><div class="w-9 h-9 rounded bg-primary-container border border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-primary">hub</span></div><span class="font-headline text-headline-sm text-on-surface">VidyaPravah</span></div>
+      <nav class="flex flex-col gap-1">
+        <a href="../warden-dashboard/WardenGatePassDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-md">Dashboard</span></a>
+        <a href="#review" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container/70 border border-primary/50 text-on-surface"><span class="material-symbols-outlined text-[20px] text-primary">pending_actions</span><span class="font-label text-label-lg">Gate Pass Requests</span></a>
+      </nav>
+    </aside>
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-4 sm:px-6 flex items-center gap-3">
+        <a href="../warden-dashboard/WardenGatePassDashboard.html" class="text-on-surface-muted hover:text-secondary flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">arrow_back</span><span class="font-label text-label-md">Warden Dashboard</span></a>
+        <span class="text-on-surface-muted">/</span>
+        <h1 class="font-headline text-headline-md text-on-surface">Review Request · GP-908</h1>
+      </header>
+      <main class="flex-1 w-full max-w-[960px] mx-auto p-4 sm:p-6 flex flex-col gap-6">
+        <div id="qr-generated" class="hidden p-5 rounded-md bg-success-container border border-success/40 text-on-success-container flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[24px] text-success">qr_code_2</span><div><div class="font-headline text-headline-sm">Approved &amp; One-Time QR Generated</div><div class="font-body text-body-sm">Token VP-GP908-7C1E issued for guard verification.</div></div></div>
+        </div>
+        <div id="rejected-msg" class="hidden p-4 rounded-md bg-danger-container border border-danger/40 text-on-danger-container">Request GP-908 marked Rejected in prototype view.</div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-md text-on-surface">Student Details</h2>
+            <dl class="flex flex-col gap-2 text-body-sm">
+              <div class="flex justify-between"><dt class="text-on-surface-muted">Name</dt><dd class="text-on-surface font-medium">Aarav Sharma</dd></div>
+              <div class="flex justify-between"><dt class="text-on-surface-muted">Roll Number</dt><dd class="font-mono text-secondary">22CS0418</dd></div>
+              <div class="flex justify-between"><dt class="text-on-surface-muted">Hostel &amp; Room</dt><dd class="text-on-surface">H1 Boys&#39; Hostel · B-204</dd></div>
+            </dl>
+          </section>
+          <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-md text-on-surface">Request Details</h2>
+            <dl class="flex flex-col gap-2 text-body-sm">
+              <div class="flex justify-between"><dt class="text-on-surface-muted">Reason</dt><dd class="text-on-surface">Medical Appointment</dd></div>
+              <div class="flex justify-between"><dt class="text-on-surface-muted">Departure</dt><dd class="font-mono text-on-surface">10 Dec, 10:00 IST</dd></div>
+              <div class="flex justify-between"><dt class="text-on-surface-muted">Expected Return</dt><dd class="font-mono text-on-surface">10 Dec, 15:00 IST</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-4">
+          <label for="warden-note" class="font-label text-label-md text-on-surface">Warden Remarks</label>
+          <textarea id="warden-note" rows="3" placeholder="Optional approval note or rejection reason..." class="w-full px-3.5 py-2.5 rounded bg-background border border-border text-on-surface font-body text-body-md"></textarea>
+          <div class="flex flex-wrap justify-end gap-3">
+            <button type="button" onclick="document.getElementById(&#39;rejected-msg&#39;).classList.remove(&#39;hidden&#39;); document.getElementById(&#39;qr-generated&#39;).classList.add(&#39;hidden&#39;);" class="px-4 py-2.5 rounded bg-danger text-on-danger font-label text-label-md">Reject Request</button>
+            <button type="button" onclick="document.getElementById(&#39;qr-generated&#39;).classList.remove(&#39;hidden&#39;); document.getElementById(&#39;rejected-msg&#39;).classList.add(&#39;hidden&#39;);" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md shadow-[0_0_18px_rgba(255,46,151,0.28)]">Approve &amp; Generate One-Time QR</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

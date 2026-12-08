@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">User &amp; Role Directory</h2>
+          <p class="body-md text-muted">Create, edit, activate, or suspend accounts across the 8 institutional roles.</p>
+        </div>
+        <a href="./create-edit-user.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">person_add</span>
+          <span>Create User</span>
+        </a>
+      </div>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div class="input-icon-wrap" style="flex:1;min-width:220px;max-width:360px;">
+            <span class="material-symbols-outlined input-icon-left">search</span>
+            <input id="u-search" type="search" placeholder="Search name, ID, or email..." class="input">
+          </div>
+          <select id="u-role" class="select" style="width:auto;" aria-label="Filter by role">
+            <option value="ALL">All 8 Roles</option>
+            <option value="STUDENT">STUDENT</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="WARDEN">WARDEN</option>
+            <option value="HOSTEL_FACULTY">HOSTEL_FACULTY</option>
+            <option value="TEACHER">TEACHER</option>
+            <option value="LAB_ASSISTANT">LAB_ASSISTANT</option>
+            <option value="STAFF">STAFF</option>
+            <option value="GUARD">GUARD</option>
+          </select>
+        </div>
+        <div id="u-table-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script>
+    (async function () {
+      const admin = await VP.nav.mountShell({
+        title: 'User Management',
+        activeNav: 'users',
+        allowedRoles: ['ADMIN']
+      });
+      if (!admin) return;
+      const esc = VP.ui.escapeHtml;
+
+      async function render() {
+        const users = await VP.auth.getUsers();
+        const q = document.getElementById('u-search').value.trim().toLowerCase();
+        const role = document.getElementById('u-role').value;
+        const filtered = users.filter(u =>
+          (role === 'ALL' || u.role === role) &&
+          (!q || u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.rollNumber || u.employeeId || '').toLowerCase().includes(q))
+        );
+
+        const wrap = document.getElementById('u-table-wrap');
+        wrap.innerHTML = filtered.length
+          ? `<table class="data-table"><thead><tr><th>User</th><th>ID</th><th>Role</th><th>Unit / Hostel</th><th>Status</th><th class="text-right">Actions</th></tr></thead><tbody>
+              ${filtered.map(u => `<tr>
+                <td><div class="label-md text-main">${esc(u.fullName)}</div><div class="body-sm text-muted">${esc(u.email)}</div></td>
+                <td class="mono-sm text-secondary">${esc(u.rollNumber || u.employeeId || u.id)}</td>
+                <td><span class="badge badge-secondary">${esc(u.role)}</span></td>
+                <td class="body-sm text-muted">${esc(u.hostel || u.department || '—')}</td>
+                <td>${VP.ui.statusBadge(u.status)}</td>
+                <td class="text-right">
+                  <div class="flex justify-end gap-2">
+                    <a href="./create-edit-user.html?id=${encodeURIComponent(u.id)}" class="btn btn-secondary btn-sm">Edit</a>
+                    ${u.id !== admin.id ? `<button type="button" class="btn btn-ghost btn-sm toggle-st" data-id="${esc(u.id)}" data-st="${esc(u.status)}">${u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}</button>` : ''}
+                  </div>
+                </td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('manage_accounts', 'No matching users', 'Create a new campus user above.');
+
+        wrap.querySelectorAll('.toggle-st').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const nextStatus = btn.dataset.st === 'ACTIVE' ? 'inactive' : 'active';
+            await VP.auth.updateUserByAdmin(btn.dataset.id, { status: nextStatus });
+            VP.ui.showToast('Account status updated.', 'info');
+            await render();
+          });
+        });
+      }
+
+      document.getElementById('u-search').addEventListener('input', render);
+      document.getElementById('u-role').addEventListener('change', render);
+      await render();
+    })();
+  </script>
+  </script>
+</body>
+</html>

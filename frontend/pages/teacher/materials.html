@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Material Management — VidyaPravah Teacher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Study Material Management</h2>
+          <p class="body-md text-muted">Publish academic resources using external URLs (no binary file storage).</p>
+        </div>
+        <a href="./add-material.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add_link</span>
+          <span>Add Study Material</span>
+        </a>
+      </div>
+      <section class="table-card">
+        <div id="tm-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const teacher = await VP.nav.mountShell({
+        title: 'Study Material Management',
+        activeNav: 'materials',
+        allowedRoles: ['TEACHER']
+      });
+      if (!teacher) return;
+      const esc = VP.ui.escapeHtml;
+
+      async function render() {
+        const list = await VP.campus.getMaterials();
+        const wrap = document.getElementById('tm-wrap');
+        wrap.innerHTML = list.length
+          ? `<table class="data-table"><thead><tr><th>Title</th><th>Subject</th><th>Type</th><th>Resource URL</th><th class="text-right">Action</th></tr></thead><tbody>
+              ${list.map(m => `<tr>
+                <td class="label-md text-main">${esc(m.title)}</td>
+                <td class="body-sm text-muted">${esc(m.subject)}</td>
+                <td><span class="badge badge-secondary">${esc(m.resourceType)}</span></td>
+                <td><a href="${esc(m.externalUrl)}" target="_blank" rel="noopener noreferrer" class="mono-sm text-secondary">${esc(m.externalUrl)}</a></td>
+                <td class="text-right"><button type="button" class="btn btn-ghost btn-sm del-tm" data-id="${esc(m.id)}">Delete</button></td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('menu_book', 'No study materials published', 'Add an external URL study resource for your students.', '<a href="./add-material.html" class="btn btn-primary btn-sm">Add Material URL</a>');
+
+        wrap.querySelectorAll('.del-tm').forEach(b => {
+          b.addEventListener('click', async () => {
+            await VP.campus.deleteMaterial(b.dataset.id);
+            VP.ui.showToast('Material removed.', 'info');
+            await render();
+          });
+        });
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

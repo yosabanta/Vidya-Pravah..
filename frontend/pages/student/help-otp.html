@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock OTP Verification — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="otp-root" style="max-width:560px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Mock OTP Verification',
+        activeNav: 'help-a-friend',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Help-a-Friend', path: 'pages/student/help-a-friend.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const req = (await VP.campus.getHelpRequests()).find(r => r.id === id && r.studentId === user.id);
+      const root = document.getElementById('otp-root');
+
+      if (!req) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('password', 'Request Not Found', 'Create a Help-a-Friend request first.', '<a href="./help-create.html" class="btn btn-primary btn-sm">Create Request</a>')}</div>`;
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="card card-lg items-center text-center" style="gap:18px;">
+          <span class="badge badge-warning">Prototype Demo / Mock OTP — No SMS Sent</span>
+          <h2 class="headline-lg text-main">Verify Mock OTP · ${esc(req.id)}</h2>
+          <p class="body-md text-muted">This is a simulated frontend OTP verification. No real SMS has been delivered to ${esc(req.friendRoll)}.</p>
+          <div class="card-muted w-full">
+            <div class="label-sm text-muted">Generated Demo Mock OTP (For Testing Only)</div>
+            <div class="headline-lg font-mono text-secondary mt-1" style="letter-spacing:4px;">${esc(req.mockOtp)}</div>
+          </div>
+
+          <div id="otp-err" class="alert alert-danger w-full hidden"></div>
+
+          <form id="otp-verify-form" class="flex flex-col gap-4 w-full items-center">
+            <input id="otp-input" type="text" maxlength="6" required placeholder="000000" class="input font-mono text-center" style="max-width:200px;font-size:20px;letter-spacing:4px;">
+            <button type="submit" class="btn btn-primary w-full">Verify Mock OTP</button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('otp-verify-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('otp-err');
+        err.classList.add('hidden');
+        const res = await VP.campus.verifyHelpOtp(req.id, document.getElementById('otp-input').value);
+        if (!res.ok) {
+          if (res.request && res.request.status === 'FAILED') {
+            VP.router.goTo(`pages/student/help-result.html?id=${encodeURIComponent(req.id)}`);
+            return;
+          }
+          err.textContent = res.error;
+          err.classList.remove('hidden');
+          return;
+        }
+        VP.router.goTo(`pages/student/help-tracking.html?id=${encodeURIComponent(req.id)}`);
+      });
+    })();
+  </script>
+</body>
+</html>

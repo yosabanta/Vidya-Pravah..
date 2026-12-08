@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create &amp; Publish Notice — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:780px;">
+      <form id="cn-form" class="card card-lg">
+        <h2 class="headline-lg text-main">Create &amp; Publish Notice</h2>
+        <div class="form-group">
+          <label for="cn-title" class="form-label">Notice Title *</label>
+          <input id="cn-title" type="text" required placeholder="e.g. Lab Evaluation Schedule" class="input">
+        </div>
+        <div class="form-group">
+          <label for="cn-subj" class="form-label">Subject / Target Audience *</label>
+          <input id="cn-subj" type="text" required placeholder="e.g. CS-304 Operating Systems" class="input">
+        </div>
+        <div class="form-group">
+          <label for="cn-body" class="form-label">Announcement Details *</label>
+          <textarea id="cn-body" rows="5" required placeholder="Write the announcement details..." class="textarea"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="cn-url" class="form-label">Optional Attachment Link (External URL)</label>
+          <input id="cn-url" type="url" placeholder="https://..." class="input">
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <a href="./notices.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Publish Notice</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const teacher = await VP.nav.mountShell({
+        title: 'Create & Publish Notice',
+        activeNav: 'notices',
+        allowedRoles: ['TEACHER'],
+        breadcrumb: { label: 'Notice Management', path: 'pages/teacher/notices.html' }
+      });
+      if (!teacher) return;
+
+      document.getElementById('cn-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await VP.campus.createNotice(teacher, {
+          title: document.getElementById('cn-title').value,
+          subject: document.getElementById('cn-subj').value,
+          body: document.getElementById('cn-body').value,
+          attachmentUrl: document.getElementById('cn-url').value
+        });
+        VP.ui.showToast('Notice published to Student Notice Feed.', 'success');
+        setTimeout(() => VP.router.goTo('pages/teacher/notices.html'), 400);
+      });
+    })();
+  </script>
+</body>
+</html>

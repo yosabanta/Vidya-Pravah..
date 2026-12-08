@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div class="public-shell">
+    <header class="public-container flex items-center justify-between gap-4">
+      <a href="../../index.html" class="brand-lockup">
+        <div class="brand-icon"><span class="material-symbols-outlined" style="font-size:20px;">hub</span></div>
+        <div class="flex flex-col">
+          <span class="headline-sm text-main">VidyaPravah</span>
+          <span class="label-sm text-muted">Campus Ecosystem</span>
+        </div>
+      </a>
+      <a href="../../index.html" class="label-md text-secondary">Back to Home</a>
+    </header>
+
+    <main class="auth-card-wrap">
+      <div class="card card-lg" style="gap:20px;">
+        <div class="flex flex-col gap-1">
+          <h1 class="headline-lg text-main">Sign in to VidyaPravah</h1>
+          <p class="body-md text-muted">One Campus. Every Workflow. One Connected Ecosystem.</p>
+        </div>
+
+        <div role="tablist" aria-label="Account type" class="tabs-bar w-full" style="display:grid;grid-template-columns:1fr 1fr;">
+          <button type="button" role="tab" aria-selected="true" id="tab-student" class="tab-btn is-active">Student</button>
+          <button type="button" role="tab" aria-selected="false" id="tab-staff" class="tab-btn">Staff &amp; Admin</button>
+        </div>
+
+        <div id="login-error" class="alert alert-danger hidden" role="alert">
+          <span class="material-symbols-outlined" style="font-size:18px;">error</span>
+          <span id="login-error-text"></span>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-4" novalidate>
+          <div class="form-group">
+            <label for="identifier-input" id="identifier-label" class="form-label">Roll number / Registration number / Email</label>
+            <div class="input-icon-wrap">
+              <span class="material-symbols-outlined input-icon-left">badge</span>
+              <input id="identifier-input" type="text" required placeholder="Enter registered roll, reg ID, or email" class="input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password-input" class="form-label">Password</label>
+            <div class="input-icon-wrap">
+              <span class="material-symbols-outlined input-icon-left">lock</span>
+              <input id="password-input" type="password" required autocomplete="current-password" placeholder="Enter your password" class="input" style="padding-right:40px;">
+              <button type="button" id="toggle-pwd-btn" aria-label="Toggle password visibility" class="input-action-right">
+                <span id="pwd-eye" class="material-symbols-outlined" style="font-size:18px;">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">
+            <span>Sign In</span>
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="alert alert-info">
+          <span class="material-symbols-outlined text-secondary" style="font-size:18px;">shield_person</span>
+          <div class="body-sm">
+            <strong>Prototype Authentication Notice:</strong> No demo credentials are preloaded. Register a student account below, or create a local role account (Admin, Warden, Teacher, Guard, Staff, Hostel Faculty, Lab Assistant) to test all 8 portals.
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 pt-4 border-top">
+          <a href="./register.html" class="btn btn-secondary w-full">
+            <span class="material-symbols-outlined text-secondary" style="font-size:18px;">school</span>
+            <span>Student Registration</span>
+          </a>
+          <button type="button" id="open-role-setup-btn" class="btn btn-ghost w-full">
+            <span class="material-symbols-outlined text-primary" style="font-size:18px;">person_add</span>
+            <span>Create Local Prototype Role Account (Any of 8 Roles)</span>
+          </button>
+        </div>
+
+        <div id="local-users-box" class="hidden card-muted flex flex-col gap-2">
+          <span class="label-sm text-muted">Registered Local Accounts in Browser</span>
+          <div id="local-users-list" class="flex flex-col gap-1"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="public-container flex flex-wrap items-center justify-between gap-2 body-sm text-muted">
+      <span>VidyaPravah · Midnight Current UI</span>
+      <span>Authentication enforced by FastAPI JWT</span>
+    </footer>
+  </div>
+
+  <!-- First-Time Institutional Admin Setup Modal (available ONLY when no Admin exists) -->
+  <div id="role-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="role-modal-title">
+    <div class="modal-panel">
+      <div class="flex items-center justify-between">
+        <h2 id="role-modal-title" class="headline-md text-main">First-Time Institutional Admin Setup</h2>
+        <button type="button" id="close-role-modal" class="btn-icon" aria-label="Close modal">
+          <span class="material-symbols-outlined" style="font-size:18px;">close</span>
+        </button>
+      </div>
+      <p class="body-sm text-muted">Bootstrap the initial Administrator account. Once created, additional staff, faculty, warden, and guard roles must be provisioned inside Admin &gt; User Management.</p>
+      <div id="role-modal-err" class="alert alert-danger hidden"></div>
+      <form id="role-create-form" class="flex flex-col gap-3">
+        <div class="form-group">
+          <label for="rc-name" class="form-label">Administrator Full Name *</label>
+          <input id="rc-name" type="text" required placeholder="Enter administrator name" class="input">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="rc-role" class="form-label">Role</label>
+            <select id="rc-role" class="select" disabled>
+              <option value="ADMIN" selected>ADMIN (Initial Bootstrap)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rc-dept" class="form-label">Department</label>
+            <input id="rc-dept" type="text" placeholder="e.g. Administration" class="input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rc-email" class="form-label">Institutional Email *</label>
+          <input id="rc-email" type="email" required placeholder="admin@institution.edu" class="input">
+        </div>
+        <div class="form-group">
+          <label for="rc-pass" class="form-label">Password (min 8 chars, letters + digit) *</label>
+          <input id="rc-pass" type="password" required minlength="8" placeholder="Choose a strong password" class="input">
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <button type="button" id="cancel-role-modal" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Bootstrap Admin &amp; Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script>
+    (async function () {
+      let mode = 'student';
+      const tabStudent = document.getElementById('tab-student');
+      const tabStaff = document.getElementById('tab-staff');
+      const idLabel = document.getElementById('identifier-label');
+      const idInput = document.getElementById('identifier-input');
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+
+      function setMode(m) {
+        mode = m;
+        tabStudent.classList.toggle('is-active', m === 'student');
+        tabStaff.classList.toggle('is-active', m === 'staff');
+        tabStudent.setAttribute('aria-selected', String(m === 'student'));
+        tabStaff.setAttribute('aria-selected', String(m === 'staff'));
+        idLabel.textContent = m === 'student'
+          ? 'Roll number / Registration number / Email'
+          : 'Employee ID / Institutional Email';
+        idInput.placeholder = m === 'student'
+          ? 'Enter your roll number, reg ID, or email'
+          : 'Enter your employee ID or email';
+      }
+
+      tabStudent.addEventListener('click', () => setMode('student'));
+      tabStaff.addEventListener('click', () => setMode('staff'));
+
+      document.getElementById('toggle-pwd-btn').addEventListener('click', () => {
+        const pwd = document.getElementById('password-input');
+        const eye = document.getElementById('pwd-eye');
+        const show = pwd.type === 'password';
+        pwd.type = show ? 'text' : 'password';
+        eye.textContent = show ? 'visibility_off' : 'visibility';
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errBox.classList.add('hidden');
+        const res = await VP.auth.login(idInput.value, document.getElementById('password-input').value, mode);
+        if (!res.ok) {
+          errText.textContent = res.error;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        window.location.href = VP.auth.getDashboardUrl(res.user.role);
+      });
+
+      const setupBtn = document.getElementById('open-role-setup-btn');
+      try {
+        const status = await VP.auth.checkAuthStatus();
+        if (status && status.admin_exists && setupBtn) {
+          setupBtn.classList.add('hidden');
+        } else if (setupBtn) {
+          setupBtn.textContent = 'First-Time Institutional Admin Setup';
+        }
+      } catch (e) {
+        if (setupBtn) setupBtn.textContent = 'First-Time Institutional Admin Setup';
+      }
+
+      const modal = document.getElementById('role-modal');
+      const toggleModal = (open) => modal.classList.toggle('hidden', !open);
+      setupBtn?.addEventListener('click', () => toggleModal(true));
+      document.getElementById('close-role-modal').addEventListener('click', () => toggleModal(false));
+      document.getElementById('cancel-role-modal').addEventListener('click', () => toggleModal(false));
+
+      document.getElementById('role-create-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const modalErr = document.getElementById('role-modal-err');
+        modalErr.classList.add('hidden');
+        const res = await VP.auth.bootstrapAdmin({
+          fullName: document.getElementById('rc-name').value,
+          department: document.getElementById('rc-dept').value || 'Administration',
+          email: document.getElementById('rc-email').value,
+          password: document.getElementById('rc-pass').value
+        });
+        if (!res.ok) {
+          modalErr.textContent = res.error;
+          modalErr.classList.remove('hidden');
+          return;
+        }
+        window.location.href = VP.auth.getDashboardUrl(res.user.role);
+      });
+    })();
+  </script>
+</body>
+</html>

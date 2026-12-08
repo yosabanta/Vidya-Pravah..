@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cohort Placement Readiness — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Cohort Placement Readiness Analysis</h2>
+          <p class="body-md text-muted">Placement Officer capabilities unified under Admin. Inspect student readiness scores, CGPA, and missing skill counts.</p>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <a href="./job-roles.html" class="btn btn-secondary btn-sm">Job Roles</a>
+          <a href="./courses.html" class="btn btn-primary btn-sm">Course Catalog</a>
+        </div>
+      </div>
+
+      <section class="grid-kpis">
+        <article class="kpi-card"><span class="label-md text-muted">Registered Students</span><div id="cr-tot" class="kpi-value text-main">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Avg Readiness Score</span><div id="cr-avg" class="kpi-value text-secondary">0%</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Job-Ready (≥75%)</span><div id="cr-ready" class="kpi-value text-success">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Needs Assistance (&lt;50%)</span><div id="cr-low" class="kpi-value text-danger">0</div></article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div class="input-icon-wrap" style="flex:1;min-width:220px;max-width:360px;">
+            <span class="material-symbols-outlined input-icon-left">search</span>
+            <input id="cr-search" type="search" placeholder="Search student name or roll no..." class="input">
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <select id="cr-role-filter" class="select" style="width:auto;"><option value="ALL">All Target Roles</option></select>
+            <select id="cr-band-filter" class="select" style="width:auto;">
+              <option value="ALL">All Readiness Levels</option>
+              <option value="READY">Job-Ready (≥75%)</option>
+              <option value="MID">Developing (50–74%)</option>
+              <option value="LOW">Needs Assistance (&lt;50%)</option>
+            </select>
+          </div>
+        </div>
+        <div id="cr-table-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      const admin = await VP.nav.mountShell({
+        title: 'Cohort Placement Readiness',
+        activeNav: 'cohort',
+        allowedRoles: ['ADMIN']
+      });
+      if (!admin) return;
+      const esc = VP.ui.escapeHtml;
+
+      const students = (await VP.auth.getUsers()).filter(u => u.role === 'STUDENT');
+      const roles = await VP.placement.getRoles();
+      const roleSel = document.getElementById('cr-role-filter');
+      roles.forEach(r => {
+        const o = document.createElement('option');
+        o.value = r.id;
+        o.textContent = r.name;
+        roleSel.appendChild(o);
+      });
+
+      const enriched = await Promise.all(students.map(async s => {
+        const rd = await VP.placement.getStudentReadiness(s);
+        return { student: s, role: rd.role, score: rd.score, missingCount: rd.missing.length };
+      }));
+
+      document.getElementById('cr-tot').textContent = enriched.length;
+      document.getElementById('cr-avg').textContent = enriched.length
+        ? `${Math.round(enriched.reduce((a, x) => a + x.score, 0) / enriched.length)}%` : '0%';
+      document.getElementById('cr-ready').textContent = enriched.filter(x => x.score >= 75).length;
+      document.getElementById('cr-low').textContent = enriched.filter(x => x.score < 50).length;
+
+      function render() {
+        const q = document.getElementById('cr-search').value.trim().toLowerCase();
+        const rf = roleSel.value;
+        const bf = document.getElementById('cr-band-filter').value;
+
+        const filtered = enriched.filter(x => {
+          const matchQ = !q || x.student.fullName.toLowerCase().includes(q) || (x.student.rollNumber || '').toLowerCase().includes(q);
+          const matchR = rf === 'ALL' || (x.role && x.role.id === rf);
+          const matchB = bf === 'ALL'
+            || (bf === 'READY' && x.score >= 75)
+            || (bf === 'MID' && x.score >= 50 && x.score < 75)
+            || (bf === 'LOW' && x.score < 50);
+          return matchQ && matchR && matchB;
+        });
+
+        const wrap = document.getElementById('cr-table-wrap');
+        wrap.innerHTML = filtered.length
+          ? `<table class="data-table"><thead><tr><th>Student</th><th>Roll No</th><th>Target Role</th><th>CGPA</th><th>Readiness</th><th>Missing Skills</th><th class="text-right">Profile</th></tr></thead><tbody>
+              ${filtered.map(x => `<tr>
+                <td class="label-md text-main">${esc(x.student.fullName)}</td>
+                <td class="mono-sm text-secondary">${esc(x.student.rollNumber || '—')}</td>
+                <td class="body-sm text-muted">${esc(x.role ? x.role.name : 'Unassigned')}</td>
+                <td class="mono-sm text-main">${x.student.cgpa ? Number(x.student.cgpa).toFixed(2) : '—'}</td>
+                <td class="mono-sm ${x.score >= 75 ? 'text-success' : x.score >= 50 ? 'text-warning' : 'text-danger'}">${x.score}%</td>
+                <td class="mono-sm text-muted">${x.missingCount}</td>
+                <td class="text-right"><a href="./student-placement-profile.html?id=${encodeURIComponent(x.student.id)}" class="label-md text-secondary">Inspect →</a></td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('groups', 'No students match filters', 'Student placement summaries appear here once students register and career roles are configured.');
+      }
+
+      document.getElementById('cr-search').addEventListener('input', render);
+      roleSel.addEventListener('change', render);
+      document.getElementById('cr-band-filter').addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

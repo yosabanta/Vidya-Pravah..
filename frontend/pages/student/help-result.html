@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help-a-Friend Outcome — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="hr-root" style="max-width:560px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Assistance Request Outcome',
+        activeNav: 'help-a-friend',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const req = (await VP.campus.getHelpRequests()).find(r => r.id === id && r.studentId === user.id);
+      const root = document.getElementById('hr-root');
+
+      if (!req) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('diversity_3', 'No Outcome Found', 'Return to Help-a-Friend.', '<a href="./help-a-friend.html" class="btn btn-primary btn-sm">Back</a>')}</div>`;
+        return;
+      }
+
+      const ok = req.status === 'COMPLETED';
+      root.innerHTML = `
+        <div class="card card-lg items-center text-center ${ok ? '' : 'card-danger'}" style="gap:18px;">
+          <div class="empty-state-icon" style="${ok ? 'background:var(--success-container);color:var(--color-success);' : 'background:var(--danger-container);color:var(--color-danger);'}">
+            <span class="material-symbols-outlined" style="font-size:30px;">${ok ? 'check_circle' : 'cancel'}</span>
+          </div>
+          ${VP.ui.statusBadge(req.status)}
+          <h2 class="headline-lg text-main">${ok ? 'Peer Assistance Completed (Mock OTP)' : 'Mock OTP Verification Failed'}</h2>
+          <p class="body-md text-muted">Request ${esc(req.id)} for peer ${esc(req.friendRoll)} (${esc(req.category)}).</p>
+          <div class="flex flex-wrap gap-3 w-full">
+            <a href="./help-a-friend.html" class="btn btn-secondary" style="flex:1;">Back to Dashboard</a>
+            <a href="./help-create.html" class="btn btn-primary" style="flex:1;">New Request</a>
+          </div>
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

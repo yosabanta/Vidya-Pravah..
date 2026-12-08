@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warden Gate Pass Dashboard — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Warden Gate Pass Dashboard</h2>
+          <p class="body-md text-muted">Review hosteler gate-pass requests, approve/reject passes, and track approval history.</p>
+        </div>
+        <select id="w-hostel-filter" class="select" style="width:auto;" aria-label="Filter by hostel">
+          <option value="ALL">All Hostels (H1 &amp; H2)</option>
+          <option value="H1">H1 — Boys' Hostel</option>
+          <option value="H2">H2 — Girls' Hostel</option>
+        </select>
+      </div>
+
+      <section class="grid-kpis">
+        <article class="kpi-card"><span class="label-md text-muted">Pending Requests</span><div id="w-pen" class="kpi-value text-warning">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Approved Passes</span><div id="w-app" class="kpi-value text-success">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Checked Out (QR Used)</span><div id="w-out" class="kpi-value text-secondary">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Rejected Passes</span><div id="w-rej" class="kpi-value text-danger">0</div></article>
+      </section>
+
+      <div role="tablist" class="tabs-bar">
+        <button type="button" class="tab-btn is-active" data-tab="PENDING">Pending Queue</button>
+        <button type="button" class="tab-btn" data-tab="APPROVED">Approved</button>
+        <button type="button" class="tab-btn" data-tab="REJECTED">Rejected</button>
+        <button type="button" class="tab-btn" data-tab="ALL">All History</button>
+      </div>
+
+      <section class="table-card">
+        <div id="w-table-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script>
+    (async function () {
+      const warden = await VP.nav.mountShell({
+        title: 'Warden Gate Pass Dashboard',
+        activeNav: 'dashboard',
+        allowedRoles: ['WARDEN']
+      });
+      if (!warden) return;
+      const esc = VP.ui.escapeHtml;
+      let activeTab = 'PENDING';
+      const hostelSel = document.getElementById('w-hostel-filter');
+
+      async function render() {
+        const hostel = hostelSel.value;
+        const passes = (await VP.gatePasses.getAllPasses()).filter(p => hostel === 'ALL' || p.hostel === hostel);
+
+        document.getElementById('w-pen').textContent = passes.filter(p => p.status === 'PENDING').length;
+        document.getElementById('w-app').textContent = passes.filter(p => p.status === 'APPROVED').length;
+        document.getElementById('w-out').textContent = passes.filter(p => p.qrUsed).length;
+        document.getElementById('w-rej').textContent = passes.filter(p => p.status === 'REJECTED').length;
+
+        const filtered = activeTab === 'ALL' ? passes : passes.filter(p => p.status === activeTab);
+        const wrap = document.getElementById('w-table-wrap');
+        wrap.innerHTML = filtered.length
+          ? `<table class="data-table"><thead><tr><th>Pass ID</th><th>Student</th><th>Hostel</th><th>Reason</th><th>Departure</th><th>Status</th><th class="text-right">Action</th></tr></thead><tbody>
+              ${filtered.map(p => `<tr>
+                <td class="mono-sm text-secondary">${esc(p.id)}</td>
+                <td><div class="label-md text-main">${esc(p.studentName)}</div><div class="mono-sm text-muted">${esc(p.studentRoll)}</div></td>
+                <td><span class="badge badge-neutral">${esc(p.hostel)}</span></td>
+                <td class="body-sm text-main">${esc(p.reason)}</td>
+                <td class="mono-sm text-muted">${VP.ui.formatDateTime(p.departureAt)}</td>
+                <td>${VP.ui.statusBadge(p.qrUsed ? 'ALREADY_USED' : p.status)}</td>
+                <td class="text-right"><a href="./review-request.html?id=${encodeURIComponent(p.id)}" class="btn btn-secondary btn-sm">${p.status === 'PENDING' ? 'Review' : 'Details'}</a></td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('pending_actions', `No ${activeTab.toLowerCase()} gate passes`, 'Gate pass requests submitted by Hostelers will appear here.');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          activeTab = btn.dataset.tab;
+          await render();
+        });
+      });
+      hostelSel.addEventListener('change', () => { render(); });
+      await render();
+    })();
+  </script>
+</body>
+</html>

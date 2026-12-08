@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification History — VidyaPravah Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Guard Verification History</h2>
+          <p class="body-md text-muted">Audit log of all gate-pass QR scan attempts (prototype simulation).</p>
+        </div>
+        <select id="gh-filter" class="select" style="width:auto;" aria-label="Filter by outcome">
+          <option value="ALL">All Results</option>
+          <option value="VALID">VALID</option>
+          <option value="ALREADY_USED">ALREADY_USED</option>
+          <option value="EXPIRED">EXPIRED</option>
+          <option value="INVALID">INVALID</option>
+        </select>
+      </div>
+      <section class="table-card">
+        <div id="gh-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script>
+    (async function () {
+      const guard = await VP.nav.mountShell({
+        title: 'Verification History',
+        activeNav: 'history',
+        allowedRoles: ['GUARD']
+      });
+      if (!guard) return;
+      const esc = VP.ui.escapeHtml;
+      const logs = await VP.gatePasses.getGuardLogs();
+      const sel = document.getElementById('gh-filter');
+
+      function render() {
+        const f = sel.value;
+        const filtered = f === 'ALL' ? logs : logs.filter(l => l.result === f);
+        const wrap = document.getElementById('gh-wrap');
+        wrap.innerHTML = filtered.length
+          ? `<table class="data-table"><thead><tr><th>Time</th><th>Pass / Token</th><th>Student</th><th>Guard</th><th>Result</th><th>Details</th></tr></thead><tbody>
+              ${filtered.map(l => `<tr>
+                <td class="mono-sm text-muted">${VP.ui.formatDateTime(l.scannedAt)}</td>
+                <td class="mono-sm text-secondary">${esc(l.passId || l.token)}</td>
+                <td class="body-sm text-main">${esc(l.studentName || '—')}</td>
+                <td class="body-sm text-muted">${esc(l.guardName)}</td>
+                <td>${VP.ui.statusBadge(l.result)}</td>
+                <td class="body-sm text-muted">${esc(l.reason)}</td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('history', 'No scan logs recorded', 'Scan QR codes from the QR Scanner page to see verification history.');
+      }
+
+      sel.addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

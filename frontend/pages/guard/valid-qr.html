@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valid Gate Pass — VidyaPravah Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="vr-root" style="max-width:560px;"></main>
+  </div>
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script>
+    (async function () {
+      const guard = await VP.nav.mountShell({ title: 'Verification Result', activeNav: 'scanner', allowedRoles: ['GUARD'] });
+      if (!guard) return;
+      const esc = VP.ui.escapeHtml;
+      const res = VP.storage.readObj('last_guard_result', null);
+      const rec = res && res.state === 'VALID' ? res.record : null;
+
+      document.getElementById('vr-root').innerHTML = `
+        <div class="card card-lg items-center text-center" style="border-color:rgba(57,255,20,0.45);gap:18px;">
+          <div class="empty-state-icon" style="background:var(--success-container);color:var(--color-success);"><span class="material-symbols-outlined" style="font-size:32px;">verified</span></div>
+          <span class="badge badge-success">Simulated Verification · Exit Permitted</span>
+          <h2 class="headline-lg text-main">Valid Gate Pass</h2>
+          ${rec ? `
+            <div class="card-muted w-full" style="text-align:left;">
+              <div class="divide-list">
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Pass ID</span><span class="mono-sm text-secondary">${esc(rec.passId)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Student</span><span class="label-md text-main">${esc(rec.studentName)} (${esc(rec.studentRoll)})</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Hostel</span><span class="body-sm text-main">${esc(rec.hostel)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Token Status</span><span class="label-md text-success">Marked Used Now</span></div>
+              </div>
+            </div>
+          ` : '<p class="body-sm text-muted">Preview state: a valid one-time token is consumed on first scan and rejected on repeat scans.</p>'}
+          <a href="./qr-scanner.html" class="btn btn-primary w-full">Scan Next Pass</a>
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

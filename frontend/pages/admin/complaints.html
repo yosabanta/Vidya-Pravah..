@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaint Management — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">All Campus Complaints</h2>
+          <p class="body-md text-muted">Triage incoming tickets, assign Staff/Lab Assistants/Hostel Faculty, and monitor SLA deadlines.</p>
+        </div>
+        <a href="./sla-monitoring.html" class="btn btn-secondary btn-sm">SLA Rules &amp; Monitoring</a>
+      </div>
+
+      <section class="grid-kpis">
+        <article class="kpi-card"><span class="label-md text-muted">Total</span><div id="ac-total" class="kpi-value text-main">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Pending Assignment</span><div id="ac-unassigned" class="kpi-value text-warning">0</div></article>
+        <article class="kpi-card card-danger"><span class="label-md text-danger">Overdue (SLA Breached)</span><div id="ac-overdue" class="kpi-value text-danger">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Resolved</span><div id="ac-resolved" class="kpi-value text-success">0</div></article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div class="input-icon-wrap" style="flex:1;min-width:220px;max-width:360px;">
+            <span class="material-symbols-outlined input-icon-left">search</span>
+            <input id="ac-search" type="search" placeholder="Search ID, student, subject..." class="input">
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <select id="ac-status" class="select" style="width:auto;">
+              <option value="ALL">All Statuses</option>
+              <option value="SUBMITTED">Submitted</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="OVERDUE">Overdue</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="REJECTED">Rejected</option>
+              <option value="REOPENED">Reopened</option>
+            </select>
+            <select id="ac-cat" class="select" style="width:auto;">
+              <option value="ALL">All Categories</option>
+              <option value="IT & Network">IT &amp; Network</option>
+              <option value="Hostel Maintenance">Hostel Maintenance</option>
+              <option value="Academic & Labs">Academic &amp; Labs</option>
+              <option value="Dining & Mess">Dining &amp; Mess</option>
+              <option value="Campus Security">Campus Security</option>
+            </select>
+          </div>
+        </div>
+        <div id="ac-table-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Assign Modal -->
+  <div id="assign-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h3 class="headline-md text-main">Assign &amp; Update Ticket <span id="m-cmp-id" class="mono-md text-secondary"></span></h3>
+      <div class="form-group">
+        <label for="m-assignee" class="form-label">Assign Staff / Lab Assistant / Hostel Faculty</label>
+        <select id="m-assignee" class="select"></select>
+      </div>
+      <div class="form-group">
+        <label for="m-status" class="form-label">Status Override</label>
+        <select id="m-status" class="select">
+          <option value="ASSIGNED">ASSIGNED</option>
+          <option value="IN_PROGRESS">IN_PROGRESS</option>
+          <option value="RESOLVED">RESOLVED</option>
+          <option value="REJECTED">REJECTED</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="m-notes" class="form-label">Admin Notes</label>
+        <textarea id="m-notes" rows="2" placeholder="Optional note..." class="textarea"></textarea>
+      </div>
+      <div class="flex justify-end gap-3 pt-4 border-top">
+        <button type="button" id="m-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="m-save" class="btn btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Complaint Management',
+        activeNav: 'complaints',
+        allowedRoles: ['ADMIN']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      let editingId = null;
+
+      async function render() {
+        const all = await VP.complaints.getAll();
+        document.getElementById('ac-total').textContent = all.length;
+        document.getElementById('ac-unassigned').textContent = all.filter(c => !c.assignedToId).length;
+        document.getElementById('ac-overdue').textContent = all.filter(c => VP.ui.isComplaintOverdue(c)).length;
+        document.getElementById('ac-resolved').textContent = all.filter(c => c.status === 'RESOLVED').length;
+
+        const q = document.getElementById('ac-search').value.trim().toLowerCase();
+        const st = document.getElementById('ac-status').value;
+        const cat = document.getElementById('ac-cat').value;
+
+        const filtered = all.filter(c => {
+          const eff = VP.complaints.effectiveStatus(c);
+          return (st === 'ALL' || eff === st) &&
+            (cat === 'ALL' || c.category === cat) &&
+            (!q || c.id.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q) || (c.studentName || '').toLowerCase().includes(q));
+        });
+
+        const wrap = document.getElementById('ac-table-wrap');
+        wrap.innerHTML = filtered.length
+          ? `<table class="data-table"><thead><tr><th>ID</th><th>Subject</th><th>Student</th><th>Assigned To</th><th>Status</th><th>SLA Deadline</th><th class="text-right">Manage</th></tr></thead><tbody>
+              ${filtered.map(c => {
+                const eff = VP.complaints.effectiveStatus(c);
+                return `<tr>
+                  <td class="mono-sm text-secondary">${esc(c.id)}</td>
+                  <td><div class="text-main">${esc(c.subject)}</div><div class="body-sm text-muted">${esc(c.category)}</div></td>
+                  <td class="body-sm text-main">${esc(c.studentName)}</td>
+                  <td class="body-sm text-muted">${esc(c.assignedToName || 'Unassigned')}</td>
+                  <td>${VP.ui.statusBadge(eff)}</td>
+                  <td class="mono-sm text-muted">${VP.ui.formatDateTime(c.slaDeadline)}</td>
+                  <td class="text-right"><button type="button" class="btn btn-secondary btn-sm manage-btn" data-id="${esc(c.id)}">Manage</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('support_agent', 'No complaints recorded', 'Complaints submitted by students will appear here for assignment and SLA tracking.');
+
+        wrap.querySelectorAll('.manage-btn').forEach(b => {
+          b.addEventListener('click', () => openModal(b.dataset.id));
+        });
+      }
+
+      async function openModal(id) {
+        editingId = id;
+        const [c, staffUsers] = await Promise.all([
+          VP.complaints.getById(id),
+          VP.auth.getHandlers()
+        ]);
+        if (!c) return;
+        document.getElementById('m-cmp-id').textContent = id;
+        const sel = document.getElementById('m-assignee');
+        sel.innerHTML = `<option value="">-- Keep Unassigned --</option>` +
+          staffUsers.map(u => `<option value="${esc(u.id)}" ${c.assignedToId === u.id ? 'selected' : ''}>${esc(u.fullName || u.name)} (${esc(u.role)})</option>`).join('');
+        document.getElementById('m-status').value = c.status === 'SUBMITTED' ? 'ASSIGNED' : c.status;
+        document.getElementById('m-notes').value = '';
+        document.getElementById('assign-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('m-cancel').addEventListener('click', () => document.getElementById('assign-modal').classList.add('hidden'));
+      document.getElementById('m-save').addEventListener('click', async () => {
+        if (!editingId) return;
+        const assigneeId = document.getElementById('m-assignee').value;
+        const newStatus = document.getElementById('m-status').value;
+        const notes = document.getElementById('m-notes').value;
+        if (assigneeId) {
+          await VP.complaints.assignComplaint(editingId, { id: assigneeId }, user);
+        }
+        await VP.complaints.updateStatus(editingId, newStatus, notes, user);
+        document.getElementById('assign-modal').classList.add('hidden');
+        VP.ui.showToast(`Complaint ${editingId} updated.`, 'success');
+        await render();
+      });
+
+      document.getElementById('ac-search').addEventListener('input', render);
+      document.getElementById('ac-status').addEventListener('change', render);
+      document.getElementById('ac-cat').addEventListener('change', render);
+      await render();
+    })();
+  </script>
+</body>
+</html>

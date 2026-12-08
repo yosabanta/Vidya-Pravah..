@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warden Request Review — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <main id="wr-root" style="max-width:920px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script>
+    (async function () {
+      const warden = await VP.nav.mountShell({
+        title: 'Gate Pass Review & Approval',
+        activeNav: 'review',
+        allowedRoles: ['WARDEN'],
+        breadcrumb: { label: 'Warden Dashboard', path: 'pages/warden/dashboard.html' }
+      });
+      if (!warden) return;
+      const esc = VP.ui.escapeHtml;
+      const paramId = VP.router.getParam('id');
+      const root = document.getElementById('wr-root');
+
+      async function render() {
+        const passes = await VP.gatePasses.getAllPasses();
+        const pass = paramId
+          ? passes.find(p => p.id === paramId)
+          : (passes.find(p => p.status === 'PENDING') || passes[0]);
+
+        if (!pass) {
+          root.innerHTML = `<div class="card">${VP.ui.emptyState('pending_actions', 'No Gate Pass Requests to Review', 'Requests submitted by Hostelers will appear here for approval or rejection.', '<a href="./dashboard.html" class="btn btn-secondary btn-sm">Back to Dashboard</a>')}</div>`;
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="mono-md text-secondary">${esc(pass.id)}</span>
+              ${VP.ui.statusBadge(pass.qrUsed ? 'ALREADY_USED' : pass.status)}
+            </div>
+            <span class="body-sm text-muted">Requested ${VP.ui.formatDateTime(pass.createdAt)}</span>
+          </div>
+
+          <div class="grid-2">
+            <section class="card">
+              <h3 class="headline-md text-main">Student Information</h3>
+              <div class="divide-list">
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Name</span><span class="label-md text-main">${esc(pass.studentName)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Roll Number</span><span class="mono-sm text-secondary">${esc(pass.studentRoll)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Hostel</span><span class="badge badge-neutral">${esc(pass.hostel)}</span></div>
+              </div>
+            </section>
+            <section class="card">
+              <h3 class="headline-md text-main">Pass Details</h3>
+              <div class="divide-list">
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Reason</span><span class="label-md text-main">${esc(pass.reason)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Departure</span><span class="mono-sm text-main">${VP.ui.formatDateTime(pass.departureAt)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Expected Return</span><span class="mono-sm text-main">${VP.ui.formatDateTime(pass.expectedReturnAt)}</span></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="card">
+            <h3 class="headline-sm text-main">Destination &amp; Notes</h3>
+            <p class="body-md text-muted">${esc(pass.destination)}</p>
+          </section>
+
+          ${pass.status === 'APPROVED' && pass.qrToken ? `
+            <section class="card items-center text-center">
+              <span class="badge badge-success">Approved &amp; Single-Use Segno QR Generated</span>
+              <div id="w-qr-box" class="qr-box mt-2"></div>
+              <div class="mono-md text-secondary">TOKEN: ${esc(pass.qrToken)}</div>
+              <p class="body-sm text-muted">Reviewed by ${esc(pass.reviewedBy)} · ${VP.ui.formatDateTime(pass.reviewedAt)}</p>
+            </section>
+          ` : pass.status === 'APPROVED' ? `
+            <section class="card">
+              <div class="alert alert-info">
+                <span class="material-symbols-outlined">info</span>
+                <span>Approved gate pass without an active QR token.</span>
+              </div>
+            </section>
+          ` : ''}
+
+          <section class="card">
+            <div class="form-group">
+              <label for="w-remarks" class="form-label">Warden Remarks</label>
+              <textarea id="w-remarks" rows="3" placeholder="Optional approval note or rejection reason..." class="textarea">${esc(pass.wardenRemarks || '')}</textarea>
+            </div>
+            <div class="flex flex-wrap justify-end gap-3 pt-4 border-top">
+              ${pass.status === 'APPROVED' ? `<button type="button" id="w-rev-btn" class="btn btn-danger">Revoke Approved QR</button>` : ''}
+              <button type="button" id="w-rej-btn" class="btn btn-danger" ${pass.status !== 'PENDING' ? 'disabled' : ''}>Reject Request</button>
+              <button type="button" id="w-app-btn" class="btn btn-primary" ${pass.status !== 'PENDING' ? 'disabled' : ''}>Approve &amp; Generate One-Time QR</button>
+            </div>
+          </section>
+        `;
+
+        if (pass.status === 'APPROVED' && pass.qrToken) {
+          try {
+            const qrData = await VP.gatePasses.getPassQr(pass.id);
+            VP.ui.renderServerQR(document.getElementById('w-qr-box'), qrData, pass.qrToken);
+          } catch (_) {
+            VP.ui.renderQR(document.getElementById('w-qr-box'), pass.qrToken);
+          }
+          document.getElementById('w-rev-btn')?.addEventListener('click', async () => {
+            const res = await VP.gatePasses.revokePass(pass.id, document.getElementById('w-remarks').value || 'Revoked by Warden');
+            if (!res.ok) {
+              VP.ui.showToast(res.error, 'danger');
+              return;
+            }
+            VP.ui.showToast('Gate pass QR revoked immediately.', 'warning');
+            await render();
+          });
+        }
+
+        document.getElementById('w-app-btn')?.addEventListener('click', async () => {
+          await VP.gatePasses.decidePass(pass.id, 'APPROVED', document.getElementById('w-remarks').value, warden);
+          VP.ui.showToast('Gate pass approved & one-time QR token generated.', 'success');
+          await render();
+        });
+
+        document.getElementById('w-rej-btn')?.addEventListener('click', async () => {
+          await VP.gatePasses.decidePass(pass.id, 'REJECTED', document.getElementById('w-remarks').value, warden);
+          VP.ui.showToast('Gate pass rejected.', 'warning');
+          await render();
+        });
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Already Used QR — VidyaPravah Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="ur-root" style="max-width:560px;"></main>
+  </div>
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script>
+    (async function () {
+      const guard = await VP.nav.mountShell({ title: 'Verification Result', activeNav: 'scanner', allowedRoles: ['GUARD'] });
+      if (!guard) return;
+      const esc = VP.ui.escapeHtml;
+      const res = VP.storage.readObj('last_guard_result', null);
+      const rec = res && res.state === 'ALREADY_USED' ? res.record : null;
+
+      document.getElementById('ur-root').innerHTML = `
+        <div class="card card-lg card-danger items-center text-center" style="gap:18px;">
+          <div class="empty-state-icon" style="background:var(--warning-container);color:var(--color-warning);"><span class="material-symbols-outlined" style="font-size:32px;">block</span></div>
+          <span class="badge badge-danger">Verification Rejected · Duplicate Use</span>
+          <h2 class="headline-lg text-main">QR Code Already Used</h2>
+          <p class="body-md text-muted">${esc(res?.reason || 'This one-time QR token was previously consumed and cannot be reused.')}</p>
+          ${rec ? `<div class="card-muted w-full mono-sm text-secondary">${esc(rec.passId)} · ${esc(rec.studentName)}</div>` : ''}
+          <a href="./qr-scanner.html" class="btn btn-primary w-full">Return to Scanner</a>
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

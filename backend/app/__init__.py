@@ -1,0 +1,1 @@
+"""VidyaPravah backend application package."""

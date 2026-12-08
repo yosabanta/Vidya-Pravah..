@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLA Monitoring — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">SLA Monitoring &amp; Policy Configuration</h2>
+          <p class="body-md text-muted">Configure response and resolution hours per complaint category and track SLA breaches.</p>
+        </div>
+        <button type="button" id="save-sla-btn" class="btn btn-primary">Save SLA Policies</button>
+      </div>
+
+      <section class="grid-kpis">
+        <article class="kpi-card"><span class="label-md text-muted">SLA Compliance</span><div id="s-comp" class="kpi-value text-success">100%</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Total Requests</span><div id="s-tot" class="kpi-value text-main">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Pending / Active</span><div id="s-pen" class="kpi-value text-warning">0</div></article>
+        <article class="kpi-card card-danger"><span class="label-md text-danger">Overdue Breaches</span><div id="s-ov" class="kpi-value text-danger">0</div></article>
+      </section>
+
+      <section class="card">
+        <div class="flex items-center justify-between">
+          <span class="label-md text-main">SLA Compliance Bar</span>
+          <span id="s-bar-label" class="mono-sm text-secondary">100%</span>
+        </div>
+        <div class="progress-track" style="height:12px;">
+          <div id="s-bar" class="progress-fill progress-fill--success" style="width:100%"></div>
+        </div>
+      </section>
+
+      <div class="grid-12">
+        <section class="table-card col-span-7">
+          <div class="table-toolbar"><h3 class="headline-md text-main">SLA Duration Rules (Hours)</h3></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Category</th><th>First Response (hrs)</th><th>Resolution Target (hrs)</th></tr></thead>
+              <tbody id="sla-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card col-span-5" style="padding:0;overflow:hidden;">
+          <div class="card-header" style="padding:16px 20px;">
+            <h3 class="headline-md text-main">Overdue &amp; At-Risk Tickets</h3>
+            <span class="badge badge-danger">Live Query</span>
+          </div>
+          <div id="overdue-list" style="padding:16px 20px;"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'SLA Monitoring',
+        activeNav: 'sla',
+        allowedRoles: ['ADMIN']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      let policies = await VP.complaints.getSlaPolicies();
+
+      document.getElementById('sla-rows').innerHTML = policies.map((p, idx) => `
+        <tr>
+          <td class="label-md text-main">${esc(p.category)}</td>
+          <td class="mono-sm text-muted">Immediate Triage</td>
+          <td><input type="number" min="1" value="${p.resolutionHours}" data-idx="${idx}" data-field="resolutionHours" class="input font-mono sla-in" style="width:100px;"></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('save-sla-btn').addEventListener('click', async () => {
+        document.querySelectorAll('.sla-in').forEach(inp => {
+          policies[Number(inp.dataset.idx)][inp.dataset.field] = Math.max(1, Number(inp.value) || 1);
+        });
+        policies = await VP.complaints.saveSlaPolicies(policies);
+        VP.ui.showToast('SLA policy configuration saved to backend.', 'success');
+      });
+
+      const cmps = await VP.complaints.getAll();
+      const overdueItems = cmps.filter(c => VP.ui.isComplaintOverdue(c));
+      const pendingItems = cmps.filter(c => !['RESOLVED', 'REJECTED'].includes(c.status));
+      const comp = cmps.length ? Math.round(((cmps.length - overdueItems.length) / cmps.length) * 100) : 100;
+
+      document.getElementById('s-comp').textContent = `${comp}%`;
+      document.getElementById('s-tot').textContent = cmps.length;
+      document.getElementById('s-pen').textContent = pendingItems.length;
+      document.getElementById('s-ov').textContent = overdueItems.length;
+      document.getElementById('s-bar').style.width = `${comp}%`;
+      document.getElementById('s-bar-label').textContent = `${comp}% within SLA`;
+
+      const oBox = document.getElementById('overdue-list');
+      oBox.innerHTML = overdueItems.length
+        ? `<div class="divide-list">${overdueItems.map(c => `
+            <div style="padding:10px 0;">
+              <div class="flex justify-between"><span class="mono-sm text-secondary">${esc(c.id)}</span><span class="badge badge-danger">Overdue</span></div>
+              <div class="label-md text-main mt-1">${esc(c.subject)}</div>
+              <div class="body-sm text-muted">Deadline: ${VP.ui.formatDateTime(c.slaDeadline)}</div>
+            </div>
+          `).join('')}</div>`
+        : VP.ui.emptyState('verified', 'Zero SLA Breaches', 'No overdue complaints currently exist.');
+    })();
+  </script>
+</body>
+</html>

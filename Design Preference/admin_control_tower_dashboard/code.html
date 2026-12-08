@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Tower Dashboard — VidyaPravah Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#07070F',
+        'on-background': '#F5F3FF',
+        'surface': '#11111F',
+        'on-surface': '#F5F3FF',
+        'surface-elevated': '#18182D',
+        'on-surface-elevated': '#F5F3FF',
+        'surface-muted': '#0C0C18',
+        'on-surface-muted': '#9CA3C7',
+        'border': '#2A2A4A',
+        'outline': '#2A2A4A',
+        'text-muted': '#9CA3C7',
+        'primary': '#FF2E97',
+        'on-primary': '#07070F',
+        'primary-container': '#3B0D27',
+        'on-primary-container': '#FFD6E8',
+        'secondary': '#00E5FF',
+        'on-secondary': '#07070F',
+        'secondary-container': '#08303B',
+        'on-secondary-container': '#CCF9FF',
+        'success': '#39FF14',
+        'on-success': '#07070F',
+        'success-container': '#0E3308',
+        'on-success-container': '#D4FFCC',
+        'warning': '#FFE600',
+        'on-warning': '#07070F',
+        'warning-container': '#332E05',
+        'on-warning-container': '#FFF9CC',
+        'danger': '#E11D48',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#3B0816',
+        'on-danger-container': '#FFD6E0',
+        'glow-accent': '#B026FF',
+        'on-glow-accent': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-background/80 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-[260px] shrink-0 bg-surface border-r border-border flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-4">
+        <div class="flex items-center justify-between gap-2 px-2 pt-1">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded bg-primary-container border border-primary/40 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">hub</span>
+            </div>
+            <div class="flex flex-col min-w-0 sidebar-label">
+              <span class="font-headline text-headline-sm text-on-surface truncate">VidyaPravah</span>
+              <span class="font-label text-label-sm text-on-surface-muted truncate">Admin Control Tower</span>
+            </div>
+          </div>
+          <button type="button" onclick="toggleDesktopSidebar()" aria-label="Collapse sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded bg-surface-muted border border-border text-on-surface-muted hover:text-on-surface">
+            <span id="collapse-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close navigation menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded bg-surface-muted border border-border text-on-surface-muted hover:text-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="Admin Modules">
+          <span class="sidebar-label px-3 py-1 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Control Tower</span>
+          <a href="../admin-dashboard/AdminMainDashboard.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container/70 border border-primary/50 text-on-surface shadow-[0_0_14px_rgba(255,46,151,0.18)]">
+            <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">monitoring</span>
+            <span class="sidebar-label font-label text-label-lg truncate">Control Tower</span>
+          </a>
+          <a href="../admin-complaints/AdminComplaintManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">support_agent</span>
+            <span class="sidebar-label font-label text-label-md truncate">Complaints</span>
+          </a>
+          <a href="../admin-sla/AdminSLAMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">speed</span>
+            <span class="sidebar-label font-label text-label-md truncate">SLA Monitoring</span>
+          </a>
+          <a href="../admin-users/UserManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">manage_accounts</span>
+            <span class="sidebar-label font-label text-label-md truncate">Users</span>
+          </a>
+          <a href="../admin-roles/RolePermissionManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">admin_panel_settings</span>
+            <span class="sidebar-label font-label text-label-md truncate">Roles &amp; Permissions</span>
+          </a>
+          <a href="../admin-courses/CourseManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">school</span>
+            <span class="sidebar-label font-label text-label-md truncate">Courses</span>
+          </a>
+          <a href="../admin-skills/SkillManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">psychology</span>
+            <span class="sidebar-label font-label text-label-md truncate">Skills</span>
+          </a>
+          <a href="../admin-job-roles/JobRoleManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">work</span>
+            <span class="sidebar-label font-label text-label-md truncate">Job Roles</span>
+          </a>
+          <a href="../admin-audit/SystemActivityAudit.html" class="flex items-center gap-3 px-3 py-2.5 rounded border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="sidebar-label font-label text-label-md truncate">Activity &amp; Audit</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-border">
+        <div class="flex items-center gap-3 px-2 py-1.5 rounded bg-surface-muted border border-border">
+          <div class="w-9 h-9 rounded-full bg-secondary-container border border-secondary/40 flex items-center justify-center shrink-0">
+            <span class="font-label text-label-md text-secondary">AD</span>
+          </div>
+          <div class="flex flex-col min-w-0 sidebar-label">
+            <span class="font-label text-label-md text-on-surface truncate">Campus Admin</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted truncate">ADMIN · Central Ops</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-muted border border-border text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-headline-md text-on-surface truncate">Control Tower Dashboard</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex relative items-center">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search users, tickets, logs..." aria-label="Global admin search" class="w-64 pl-9 pr-3 py-1.5 rounded bg-background border border-border text-on-surface placeholder-on-surface-muted font-body text-body-sm focus:outline-none focus:border-glow-accent focus:ring-2 focus:ring-glow-accent/40">
+          </div>
+          <a href="../admin-users/UserManagement.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md shadow-[0_0_18px_rgba(255,46,151,0.28)] hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span class="hidden sm:inline">Manage Users</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1440px] mx-auto p-4 sm:p-6 flex flex-col gap-6">
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg text-on-surface">Campus Operations Overview</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Unified telemetry across user approvals, SLA compliance, hostel gate passes, and placement readiness.</p>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm self-start sm:self-auto">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            All 8 Role Portals Online
+          </span>
+        </section>
+
+        <!-- 4 Top KPIs -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted">Active Campus Users</span>
+              <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">groups</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">3,842</span>
+              <span class="font-body text-body-sm text-on-surface-muted">14 pending account approvals</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted">SLA Compliance (30d)</span>
+              <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">verified</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">91.2%</span>
+              <span class="font-body text-body-sm text-on-surface-muted">5 active overdue tickets</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted">Gate Passes Today</span>
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">qr_code_2</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">128</span>
+              <span class="font-body text-body-sm text-on-surface-muted">94 checked out · 19 pending warden</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-muted">Avg Placement Readiness</span>
+              <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">trending_up</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">74.8%</span>
+              <span class="font-body text-body-sm text-on-surface-muted">Across 12 mapped job roles</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Pending Approvals + Module Health -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <section class="lg:col-span-7 bg-surface border border-border rounded-md flex flex-col">
+            <header class="px-5 py-4 border-b border-border flex items-center justify-between">
+              <div>
+                <h3 class="font-headline text-headline-md text-on-surface">Pending Account Approvals</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Newly registered students and staff awaiting role activation.</p>
+              </div>
+              <a href="../admin-users/UserManagement.html" class="font-label text-label-md text-secondary hover:underline">View all</a>
+            </header>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border bg-surface-muted">
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-muted">Applicant</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-muted">Requested Role</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-muted">Department</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-muted">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  <tr>
+                    <td class="px-4 py-3.5">
+                      <div class="font-label text-label-md text-on-surface">Ananya Deshmukh</div>
+                      <div class="font-mono text-mono-sm text-on-surface-muted">VP-2026-4109</div>
+                    </td>
+                    <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">STUDENT</span></td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-muted">Computer Science</td>
+                    <td class="px-4 py-3.5">
+                      <button type="button" onclick="approveRow(this)" class="px-3 py-1.5 rounded bg-success-container text-on-success-container border border-success/30 font-label text-label-sm hover:opacity-90">Approve</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3.5">
+                      <div class="font-label text-label-md text-on-surface">S. Venkatraman</div>
+                      <div class="font-mono text-mono-sm text-on-surface-muted">EMP-8832</div>
+                    </td>
+                    <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">LAB_ASSISTANT</span></td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-muted">Electronics Labs</td>
+                    <td class="px-4 py-3.5">
+                      <button type="button" onclick="approveRow(this)" class="px-3 py-1.5 rounded bg-success-container text-on-success-container border border-success/30 font-label text-label-sm hover:opacity-90">Approve</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3.5">
+                      <div class="font-label text-label-md text-on-surface">M. Nair</div>
+                      <div class="font-mono text-mono-sm text-on-surface-muted">EMP-8840</div>
+                    </td>
+                    <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-primary font-label text-label-sm">WARDEN</span></td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-muted">Hostel Block H2</td>
+                    <td class="px-4 py-3.5">
+                      <button type="button" onclick="approveRow(this)" class="px-3 py-1.5 rounded bg-success-container text-on-success-container border border-success/30 font-label text-label-sm hover:opacity-90">Approve</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="lg:col-span-5 bg-surface border border-border rounded-md flex flex-col">
+            <header class="px-5 py-4 border-b border-border flex items-center justify-between">
+              <h3 class="font-headline text-headline-md text-on-surface">Quick Admin Actions</h3>
+              <span class="font-mono text-mono-sm text-on-surface-muted">v2.4 Ops</span>
+            </header>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <a href="../admin-create-user/CreateEditUser.html" class="p-3.5 rounded bg-surface-muted border border-border hover:border-primary/50 flex flex-col gap-1.5">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">person_add</span>
+                <span class="font-label text-label-md text-on-surface">Provision User</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Create student or staff account</span>
+              </a>
+              <a href="../admin-sla/AdminSLAMonitoring.html" class="p-3.5 rounded bg-surface-muted border border-border hover:border-secondary/50 flex flex-col gap-1.5">
+                <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">speed</span>
+                <span class="font-label text-label-md text-on-surface">SLA Thresholds</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Adjust resolution targets</span>
+              </a>
+              <a href="../admin-courses/CourseManagement.html" class="p-3.5 rounded bg-surface-muted border border-border hover:border-secondary/50 flex flex-col gap-1.5">
+                <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">school</span>
+                <span class="font-label text-label-md text-on-surface">Course Catalog</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Manage upskilling courses</span>
+              </a>
+              <a href="../admin-audit/SystemActivityAudit.html" class="p-3.5 rounded bg-surface-muted border border-border hover:border-secondary/50 flex flex-col gap-1.5">
+                <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">receipt_long</span>
+                <span class="font-label text-label-md text-on-surface">Audit Trail</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Inspect security &amp; role events</span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+    let isCollapsed = false;
+    function toggleDesktopSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const icon = document.getElementById('collapse-icon');
+      isCollapsed = !isCollapsed;
+      sidebar.classList.toggle('w-[260px]', !isCollapsed);
+      sidebar.classList.toggle('w-[76px]', isCollapsed);
+      labels.forEach(el => el.classList.toggle('lg:hidden', isCollapsed));
+      icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+    }
+    function approveRow(btn) {
+      btn.textContent = 'Approved';
+      btn.disabled = true;
+      btn.className = 'px-3 py-1.5 rounded bg-surface-muted text-on-surface-muted border border-border font-label text-label-sm';
+    }
+  </script>
+
+
+</body></html>

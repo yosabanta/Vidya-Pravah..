@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update Complaint — VidyaPravah Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="su-root" style="max-width:1040px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Update Complaint',
+        activeNav: 'complaints',
+        allowedRoles: ['STAFF'],
+        breadcrumb: { label: 'Assigned Complaints', path: 'pages/staff/assigned-complaints.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const root = document.getElementById('su-root');
+
+      async function render() {
+        const cmp = id ? await VP.complaints.getById(id) : null;
+        if (!cmp) {
+          root.innerHTML = `<div class="card">${VP.ui.emptyState('assignment_ind', 'Complaint Not Found', 'Select a ticket from Assigned Complaints.', '<a href="./assigned-complaints.html" class="btn btn-primary btn-sm">Back to List</a>')}</div>`;
+          return;
+        }
+        root.innerHTML = `
+          <div class="grid-12">
+            <div class="col-span-7 flex flex-col gap-5">
+              <section class="card">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="mono-md text-secondary">${esc(cmp.id)}</span><span class="badge badge-neutral">${esc(cmp.category)}</span></div>
+                  ${VP.ui.statusBadge(VP.complaints.effectiveStatus(cmp))}
+                </div>
+                <h2 class="headline-lg text-main">${esc(cmp.subject)}</h2>
+                <p class="body-md text-muted">${esc(cmp.description)}</p>
+              </section>
+              <div class="grid-2">
+                <section class="card">
+                  <h3 class="headline-sm text-main">Student Information</h3>
+                  <div class="body-sm text-muted">Name: <span class="text-main">${esc(cmp.studentName)}</span></div>
+                  <div class="body-sm text-muted">Roll: <span class="mono-sm text-secondary">${esc(cmp.studentRoll)}</span></div>
+                  <div class="body-sm text-muted">Residence: <span class="text-main">${esc(cmp.studentHostel)}</span></div>
+                </section>
+                <section class="card">
+                  <h3 class="headline-sm text-main">SLA &amp; Assignment</h3>
+                  <div class="body-sm text-muted">Assigned To: <span class="text-main">${esc(cmp.assignedToName || 'Department Queue')}</span></div>
+                  <div class="body-sm text-muted">SLA Deadline: <span class="mono-sm text-warning">${VP.ui.formatDateTime(cmp.slaDeadline)}</span></div>
+                </section>
+              </div>
+            </div>
+
+            <form id="su-form" class="card col-span-5">
+              <h3 class="headline-md text-main">Update Status &amp; Resolution</h3>
+              <div class="form-group">
+                <label for="su-status" class="form-label">New Status</label>
+                <select id="su-status" class="select">
+                  <option value="ASSIGNED" ${cmp.status === 'ASSIGNED' ? 'selected' : ''}>ASSIGNED</option>
+                  <option value="IN_PROGRESS" ${cmp.status === 'IN_PROGRESS' ? 'selected' : ''}>IN_PROGRESS</option>
+                  <option value="RESOLVED" ${cmp.status === 'RESOLVED' ? 'selected' : ''}>RESOLVED</option>
+                  <option value="REJECTED" ${cmp.status === 'REJECTED' ? 'selected' : ''}>REJECTED</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="su-notes" class="form-label">Resolution Notes</label>
+                <textarea id="su-notes" rows="5" class="textarea" placeholder="Document diagnostic steps or resolution summary...">${esc(cmp.resolutionNotes || '')}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Update Complaint</button>
+            </form>
+          </div>
+        `;
+
+        document.getElementById('su-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await VP.complaints.updateStatus(cmp.id, document.getElementById('su-status').value, document.getElementById('su-notes').value, user);
+          VP.ui.showToast(`Complaint ${cmp.id} updated.`, 'success');
+          await render();
+        });
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

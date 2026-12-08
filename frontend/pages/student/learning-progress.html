@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Progress — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:1040px;">
+      <div>
+        <h2 class="headline-lg text-main">Learning Progress &amp; Completed Skills</h2>
+        <p class="body-md text-muted">Summary of skills acquired and courses completed toward your target role.</p>
+      </div>
+      <div id="lp-root" class="flex flex-col gap-5"></div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Learning Progress',
+        activeNav: 'placement',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Placement Readiness', path: 'pages/student/placement-readiness.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const { role, score } = await VP.placement.getStudentReadiness(user);
+      const completedCourses = (await VP.placement.getCourses()).filter(c => (user.completedCourseIds || []).includes(c.id));
+
+      document.getElementById('lp-root').innerHTML = `
+        <section class="grid-3">
+          <article class="kpi-card"><span class="label-md text-muted">Readiness Score</span><div class="kpi-value text-secondary">${score}%</div><span class="body-sm text-muted">${role ? esc(role.name) : 'No role selected'}</span></article>
+          <article class="kpi-card"><span class="label-md text-muted">Completed Skills</span><div class="kpi-value text-success">${(user.skills || []).length}</div></article>
+          <article class="kpi-card"><span class="label-md text-muted">Completed Courses</span><div class="kpi-value text-primary">${completedCourses.length}</div></article>
+        </section>
+
+        <section class="card">
+          <h3 class="headline-md text-main">Completed Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            ${(user.skills || []).length
+              ? (user.skills || []).map(s => `<span class="badge badge-success">${esc(s)}</span>`).join('')
+              : '<span class="body-sm text-muted">No completed skills recorded yet.</span>'}
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="headline-md text-main">Completed Courses</h3>
+          ${completedCourses.length
+            ? `<div class="divide-list">${completedCourses.map(c => `<div class="flex justify-between items-center" style="padding:10px 0;"><div><div class="label-md text-main">${esc(c.title)}</div><div class="body-sm text-muted">${esc(c.provider)}</div></div><span class="badge badge-success">Completed</span></div>`).join('')}</div>`
+            : VP.ui.emptyState('workspace_premium', 'No courses completed yet', 'Mark courses complete in Recommended Courses to track your upskilling.', '<a href="./recommended-courses.html" class="btn btn-primary btn-sm">Browse Courses</a>')}
+        </section>
+      `;
+    })();
+  </script>
+</body>
+</html>

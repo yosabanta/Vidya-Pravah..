@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div class="public-shell">
+    <header class="public-container flex items-center justify-between gap-4">
+      <a href="../../index.html" class="brand-lockup">
+        <div class="brand-icon"><span class="material-symbols-outlined" style="font-size:20px;">hub</span></div>
+        <div class="flex flex-col">
+          <span class="headline-sm text-main">VidyaPravah</span>
+          <span class="label-sm text-muted">Student Onboarding</span>
+        </div>
+      </a>
+      <a href="./login.html" class="label-md text-secondary">Back to Sign In</a>
+    </header>
+
+    <main class="auth-card-wrap auth-card-wrap--wide">
+      <div class="card card-lg" style="gap:20px;">
+        <div class="flex flex-col gap-1">
+          <h1 class="headline-lg text-main">Student Registration</h1>
+          <p class="body-md text-muted">Create your student account. Roll number and registration number must be unique.</p>
+        </div>
+
+        <div id="reg-error" class="alert alert-danger hidden" role="alert">
+          <span class="material-symbols-outlined" style="font-size:18px;">error</span>
+          <span id="reg-error-text"></span>
+        </div>
+
+        <form id="student-reg-form" class="flex flex-col gap-4" novalidate>
+          <div class="form-group">
+            <label for="full-name" class="form-label">Full Name *</label>
+            <input id="full-name" type="text" required placeholder="Enter your full name" class="input">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="roll-no" class="form-label">Roll Number *</label>
+              <input id="roll-no" type="text" required placeholder="Unique roll number" class="input font-mono">
+            </div>
+            <div class="form-group">
+              <label for="reg-no" class="form-label">Registration Number *</label>
+              <input id="reg-no" type="text" required placeholder="Unique registration ID" class="input font-mono">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Institutional Email *</label>
+            <input id="email" type="email" required placeholder="student@institution.edu" class="input">
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password * (minimum 8 characters)</label>
+            <input id="password" type="password" required minlength="8" placeholder="Minimum 8 characters" class="input">
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Student Category *</span>
+            <div class="grid-2">
+              <label class="card-muted flex items-center gap-3" style="cursor:pointer;">
+                <input type="radio" name="studentType" value="HOSTELER" checked class="radio">
+                <div>
+                  <div class="label-md text-main">Hosteler</div>
+                  <div class="body-sm text-muted">Eligible for hostel gate pass</div>
+                </div>
+              </label>
+              <label class="card-muted flex items-center gap-3" style="cursor:pointer;">
+                <input type="radio" name="studentType" value="DAY_SCHOLAR" class="radio">
+                <div>
+                  <div class="label-md text-main">Day Scholar</div>
+                  <div class="body-sm text-muted">No hostel gate-pass privileges</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="hostel-group" class="form-group">
+            <label for="hostel-select" class="form-label">Hostel Selection *</label>
+            <select id="hostel-select" class="select">
+              <option value="H1">H1 — Boys' Hostel</option>
+              <option value="H2">H2 — Girls' Hostel</option>
+            </select>
+          </div>
+
+          <div class="card-muted flex flex-col gap-2">
+            <label class="flex items-start gap-3" style="cursor:pointer;">
+              <input id="bio-consent" type="checkbox" class="checkbox" style="margin-top:2px;">
+              <span class="label-md text-main">I explicitly consent to optional browser-based face descriptor enrollment for attendance</span>
+            </label>
+            <p class="body-sm text-muted">
+              Biometric Privacy Notice (DPDP 2023 principles): Face enrollment is optional. Camera frames are processed locally in your browser; raw face photographs are never uploaded. Only a mathematical 128-number descriptor is stored, and you may withdraw consent or delete your descriptor at any time.
+            </p>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">Create Student Account</button>
+        </form>
+      </div>
+    </main>
+
+    <footer class="public-container text-center body-sm text-muted">VidyaPravah · Midnight Current UI</footer>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script>
+    (function () {
+      const hostelGroup = document.getElementById('hostel-group');
+      document.querySelectorAll('input[name="studentType"]').forEach(radio => {
+        radio.addEventListener('change', function () {
+          hostelGroup.classList.toggle('hidden', this.value !== 'HOSTELER');
+        });
+      });
+
+      document.getElementById('student-reg-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const errBox = document.getElementById('reg-error');
+        const errText = document.getElementById('reg-error-text');
+        errBox.classList.add('hidden');
+
+        const studentType = document.querySelector('input[name="studentType"]:checked').value;
+        const res = await VP.auth.registerStudent({
+          fullName: document.getElementById('full-name').value,
+          rollNumber: document.getElementById('roll-no').value,
+          registrationNumber: document.getElementById('reg-no').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          studentType,
+          hostel: studentType === 'HOSTELER' ? document.getElementById('hostel-select').value : null,
+          biometricConsent: document.getElementById('bio-consent').checked
+        });
+
+        if (!res.ok) {
+          errText.textContent = res.error;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        window.location.href = './registration-success.html';
+      });
+    })();
+  </script>
+</body>
+</html>

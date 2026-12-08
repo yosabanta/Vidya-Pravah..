@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expired Gate Pass QR — VidyaPravah Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="er-root" style="max-width:560px;"></main>
+  </div>
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script>
+    (async function () {
+      const guard = await VP.nav.mountShell({ title: 'Verification Result', activeNav: 'scanner', allowedRoles: ['GUARD'] });
+      if (!guard) return;
+      const esc = VP.ui.escapeHtml;
+      const res = VP.storage.readObj('last_guard_result', null);
+
+      document.getElementById('er-root').innerHTML = `
+        <div class="card card-lg card-danger items-center text-center" style="gap:18px;">
+          <div class="empty-state-icon" style="background:var(--danger-container);color:var(--color-danger);"><span class="material-symbols-outlined" style="font-size:32px;">schedule</span></div>
+          <span class="badge badge-danger">Verification Rejected · Expired</span>
+          <h2 class="headline-lg text-main">Expired Gate Pass QR</h2>
+          <p class="body-md text-muted">${esc(res?.reason || 'The validity window for this gate pass QR code has elapsed.')}</p>
+          <a href="./qr-scanner.html" class="btn btn-primary w-full">Return to Scanner</a>
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

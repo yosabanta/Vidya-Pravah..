@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Attendance QR Display — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <main id="tqr-root" style="max-width:680px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const actor = await VP.nav.mountShell({
+        title: 'Live Attendance QR Display',
+        activeNav: 'live-monitoring',
+        allowedRoles: ['TEACHER', 'LAB_ASSISTANT', 'ADMIN']
+      });
+      if (!actor) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const sessions = await VP.attendance.getSessions();
+      const sess = id ? sessions.find(s => s.id === id) : sessions.find(s => s.status === 'ACTIVE');
+      const root = document.getElementById('tqr-root');
+
+      if (!sess || sess.status !== 'ACTIVE') {
+        const backHref = actor.role === 'LAB_ASSISTANT' ? '../lab-assistant/dashboard.html' : './create-session.html';
+        const ctaLabel = actor.role === 'LAB_ASSISTANT' ? 'Back to Lab Dashboard' : 'Create Session';
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('qr_code_2', 'No Active Assigned Session', 'Start or assign an active attendance session to display its rotating QR code.', `<a href="${backHref}" class="btn btn-primary btn-sm">${ctaLabel}</a>`)}</div>`;
+        return;
+      }
+
+      let qrPayload = await VP.attendance.getSessionQr(sess.id);
+      let secsLeft = qrPayload.ttl_seconds || 30;
+
+      root.innerHTML = `
+        <div class="card card-lg items-center text-center" style="gap:18px;">
+          <div class="flex items-center justify-between w-full flex-wrap gap-2">
+            <span class="label-md text-secondary">${esc(sess.subject)} · ${esc(sess.className)}</span>
+            <span id="qr-countdown" class="badge badge-warning font-mono">Rotates in ${secsLeft}s</span>
+          </div>
+          <div id="t-qr-box" class="qr-box"></div>
+          <div class="flex items-center gap-2 flex-wrap justify-center">
+            <span id="t-tok-txt" class="mono-md text-secondary">TOKEN: ${esc(qrPayload.token)}</span>
+            <button type="button" id="rotate-now-btn" class="btn btn-secondary btn-sm">Refresh Token Now</button>
+          </div>
+          <p class="body-sm text-muted">Short-lived Segno QR rotates automatically every ${secsLeft} seconds. Previous tokens expire immediately.</p>
+          <div class="flex flex-wrap justify-center gap-3 w-full pt-4 border-top">
+            <a href="./live-monitoring.html?id=${encodeURIComponent(sess.id)}" class="btn btn-primary">View Live Check-Ins</a>
+            <button type="button" id="close-sess-btn" class="btn btn-danger">Close Session</button>
+          </div>
+        </div>
+      `;
+
+      function drawToken() {
+        VP.ui.renderServerQR(document.getElementById('t-qr-box'), qrPayload, qrPayload.token);
+        document.getElementById('t-tok-txt').textContent = `TOKEN: ${qrPayload.token}`;
+      }
+
+      async function rotateNow() {
+        await VP.attendance.rotateToken(sess.id);
+        qrPayload = await VP.attendance.getSessionQr(sess.id);
+        secsLeft = qrPayload.ttl_seconds || 30;
+        drawToken();
+      }
+
+      drawToken();
+      const timer = setInterval(async () => {
+        secsLeft -= 1;
+        if (secsLeft <= 0) {
+          await rotateNow();
+        }
+        const badge = document.getElementById('qr-countdown');
+        if (badge) badge.textContent = `Rotates in ${secsLeft}s`;
+      }, 1000);
+
+      document.getElementById('rotate-now-btn').addEventListener('click', rotateNow);
+      document.getElementById('close-sess-btn').addEventListener('click', async () => {
+        clearInterval(timer);
+        await VP.attendance.closeSession(sess.id);
+        VP.ui.showToast('Attendance session closed.', 'info');
+        VP.router.goTo(`pages/teacher/final-report.html?id=${encodeURIComponent(sess.id)}`);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assigned Tasks &amp; Service Requests — VidyaPravah Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div>
+        <h2 class="headline-lg text-main">Assigned Tasks &amp; Service Requests</h2>
+        <p class="body-md text-muted">Active service requests assigned directly to your Staff account.</p>
+      </div>
+      <section class="table-card">
+        <div id="st-tasks-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Assigned Tasks',
+        activeNav: 'tasks',
+        allowedRoles: ['STAFF']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const list = (await VP.complaints.getForRole(user)).filter(c => c.status !== 'RESOLVED' && c.status !== 'REJECTED');
+      const wrap = document.getElementById('st-tasks-wrap');
+      wrap.innerHTML = list.length
+        ? `<table class="data-table"><thead><tr><th>Task ID</th><th>Service Request</th><th>Student</th><th>Status</th><th>SLA Deadline</th><th class="text-right">Action</th></tr></thead><tbody>
+            ${list.map(c => `<tr>
+              <td class="mono-sm text-secondary">${esc(c.id)}</td>
+              <td class="text-main">${esc(c.subject)}</td>
+              <td class="body-sm text-muted">${esc(c.studentName)}</td>
+              <td>${VP.ui.statusBadge(VP.complaints.effectiveStatus(c))}</td>
+              <td class="mono-sm text-muted">${VP.ui.formatDateTime(c.slaDeadline)}</td>
+              <td class="text-right"><a href="./update-complaint.html?id=${encodeURIComponent(c.id)}" class="btn btn-secondary btn-sm">Update</a></td>
+            </tr>`).join('')}
+          </tbody></table>`
+        : VP.ui.emptyState('task_alt', 'No open tasks', 'All assigned service requests are resolved or none have been assigned yet.');
+    })();
+  </script>
+</body>
+</html>

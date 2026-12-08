@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Status Tracking — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="ht-root" style="max-width:720px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Assistance Request Tracking',
+        activeNav: 'help-a-friend',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Help-a-Friend', path: 'pages/student/help-a-friend.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const req = (await VP.campus.getHelpRequests()).find(r => r.id === id && r.studentId === user.id);
+      const root = document.getElementById('ht-root');
+
+      if (!req) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('diversity_3', 'Request Not Found', 'Return to Help-a-Friend dashboard.', '<a href="./help-a-friend.html" class="btn btn-primary btn-sm">Back</a>')}</div>`;
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="card card-lg" style="gap:20px;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="mono-sm text-secondary">${esc(req.id)}</span>
+              <h2 class="headline-lg text-main">${esc(req.category)}</h2>
+            </div>
+            ${VP.ui.statusBadge(req.status)}
+          </div>
+          <p class="body-md text-muted">Peer Roll Number: <span class="mono-sm text-main">${esc(req.friendRoll)}</span></p>
+          <div class="card-muted">${esc(req.details)}</div>
+
+          <ol class="timeline">
+            <li class="timeline-item"><span class="timeline-dot"></span><span class="label-md text-main">Request Created</span><span class="mono-sm text-muted">${VP.ui.formatDateTime(req.createdAt)}</span></li>
+            <li class="timeline-item"><span class="timeline-dot"></span><span class="label-md text-main">Mock OTP Verification</span><span class="body-sm text-muted">${req.status === 'COMPLETED' ? 'Verified against simulated prototype OTP' : req.status}</span></li>
+          </ol>
+
+          <div class="flex justify-end gap-3 pt-4 border-top">
+            <a href="./help-a-friend.html" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="./help-result.html?id=${encodeURIComponent(req.id)}" class="btn btn-primary">View Outcome Summary</a>
+          </div>
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help-a-Friend Dashboard — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Help-a-Friend Assistance</h2>
+          <p class="body-md text-muted">Initiate authorized peer assistance requests using a simulated prototype OTP.</p>
+        </div>
+        <a href="./help-create.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+          <span>New Assistance Request</span>
+        </a>
+      </div>
+
+      <div class="alert alert-warning">
+        <span class="material-symbols-outlined text-warning">info</span>
+        <span><strong>Demo / Mock OTP Prototype:</strong> No real SMS or email OTP is sent. Generated OTPs are displayed locally on the verification screen for demonstration.</span>
+      </div>
+
+      <section class="table-card">
+        <div class="table-toolbar"><h3 class="headline-md text-main">My Help-a-Friend Requests</h3></div>
+        <div id="haf-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Help-a-Friend',
+        activeNav: 'help-a-friend',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const list = (await VP.campus.getHelpRequests()).filter(r => r.studentId === user.id);
+      const wrap = document.getElementById('haf-wrap');
+
+      wrap.innerHTML = list.length
+        ? `<table class="data-table"><thead><tr><th>Request ID</th><th>Peer Roll No</th><th>Category</th><th>Status</th><th>Created</th><th class="text-right">Action</th></tr></thead><tbody>
+            ${list.map(r => {
+              const link = r.status === 'PENDING_OTP'
+                ? `./help-otp.html?id=${encodeURIComponent(r.id)}`
+                : `./help-tracking.html?id=${encodeURIComponent(r.id)}`;
+              return `<tr>
+                <td class="mono-sm text-secondary">${esc(r.id)}</td>
+                <td class="mono-sm text-main">${esc(r.friendRoll)}</td>
+                <td class="body-sm text-muted">${esc(r.category)}</td>
+                <td>${VP.ui.statusBadge(r.status)}</td>
+                <td class="mono-sm text-muted">${VP.ui.formatDateTime(r.createdAt)}</td>
+                <td class="text-right"><a href="${link}" class="label-md text-secondary">${r.status === 'PENDING_OTP' ? 'Verify Mock OTP' : 'Track Status'}</a></td>
+              </tr>`;
+            }).join('')}
+          </tbody></table>`
+        : VP.ui.emptyState('diversity_3', 'No Help-a-Friend requests yet', 'Create a peer assistance request to test the mock OTP verification workflow.', '<a href="./help-create.html" class="btn btn-primary btn-sm">Create Request</a>');
+    })();
+  </script>
+</body>
+</html>

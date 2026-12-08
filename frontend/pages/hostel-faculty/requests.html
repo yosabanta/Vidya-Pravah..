@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assigned Hostel Requests — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div>
+        <h2 class="headline-lg text-main">Assigned Hostel Requests</h2>
+        <p class="body-md text-muted">Hostel-related requests scoped to Hostel Faculty workflows.</p>
+      </div>
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div class="input-icon-wrap" style="flex:1;min-width:220px;max-width:360px;">
+            <span class="material-symbols-outlined input-icon-left">search</span>
+            <input id="hf-search" type="search" placeholder="Search ID, student, or subject..." class="input">
+          </div>
+          <select id="hf-status" class="select" style="width:auto;">
+            <option value="ALL">All Statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="ASSIGNED">Assigned</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="OVERDUE">Overdue</option>
+            <option value="RESOLVED">Resolved</option>
+          </select>
+        </div>
+        <div id="hf-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Assigned Hostel Requests',
+        activeNav: 'requests',
+        allowedRoles: ['HOSTEL_FACULTY']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const list = await VP.complaints.getForRole(user);
+
+      function render() {
+        const q = document.getElementById('hf-search').value.trim().toLowerCase();
+        const st = document.getElementById('hf-status').value;
+        const filtered = list.filter(c => {
+          const eff = VP.complaints.effectiveStatus(c);
+          return (st === 'ALL' || eff === st) &&
+            (!q || c.id.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q) || (c.studentName || '').toLowerCase().includes(q));
+        });
+        const wrap = document.getElementById('hf-wrap');
+        wrap.innerHTML = filtered.length
+          ? `<table class="data-table"><thead><tr><th>Request ID</th><th>Student &amp; Hostel</th><th>Subject</th><th>Status</th><th>SLA Deadline</th><th class="text-right">Action</th></tr></thead><tbody>
+              ${filtered.map(c => `<tr>
+                <td class="mono-sm text-secondary">${esc(c.id)}</td>
+                <td class="body-sm text-main">${esc(c.studentName)} (${esc(c.studentHostel)})</td>
+                <td class="text-main">${esc(c.subject)}</td>
+                <td>${VP.ui.statusBadge(VP.complaints.effectiveStatus(c))}</td>
+                <td class="mono-sm text-muted">${VP.ui.formatDateTime(c.slaDeadline)}</td>
+                <td class="text-right"><a href="./request-details.html?id=${encodeURIComponent(c.id)}" class="btn btn-secondary btn-sm">Open &amp; Update</a></td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('assignment', 'No hostel requests found', 'Requests routed to Hostel Maintenance / Hostel Faculty appear here.');
+      }
+
+      document.getElementById('hf-search').addEventListener('input', render);
+      document.getElementById('hf-status').addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

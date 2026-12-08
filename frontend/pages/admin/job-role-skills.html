@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Role &amp; Required Skills — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:920px;">
+      <form id="jrs-form" class="card card-lg">
+        <h2 id="jrs-title" class="headline-lg text-main">Configure Job Role &amp; Required Skills</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="jr-name" class="form-label">Role Name *</label>
+            <input id="jr-name" type="text" required placeholder="e.g. Backend Engineer" class="input">
+          </div>
+          <div class="form-group">
+            <label for="jr-status" class="form-label">Status</label>
+            <select id="jr-status" class="select">
+              <option value="Active">Active</option>
+              <option value="Draft">Draft</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="jr-desc" class="form-label">Role Description</label>
+            <input id="jr-desc" type="text" placeholder="Short summary of role expectations" class="input">
+          </div>
+          <div class="form-group">
+            <label for="jr-cutoff" class="form-label">Target Readiness Cutoff (%)</label>
+            <input id="jr-cutoff" type="number" min="10" max="100" value="75" class="input font-mono">
+          </div>
+        </div>
+
+        <div class="pt-4 border-top flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="headline-md text-main">Required Skills &amp; Weights</h3>
+            <button type="button" id="add-req-row" class="btn btn-secondary btn-sm">+ Add Required Skill</button>
+          </div>
+          <div id="req-rows" class="flex flex-col gap-3"></div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <a href="./job-roles.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Job Role</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      const admin = await VP.nav.mountShell({
+        title: 'Job Role & Required Skills',
+        activeNav: 'job-roles',
+        allowedRoles: ['ADMIN'],
+        breadcrumb: { label: 'Job Roles', path: 'pages/admin/job-roles.html' }
+      });
+      if (!admin) return;
+      const esc = VP.ui.escapeHtml;
+      const editId = VP.router.getParam('id');
+      const existing = editId ? (await VP.placement.getRoles()).find(r => r.id === editId) : null;
+      const reqContainer = document.getElementById('req-rows');
+
+      function addRow(skillObj) {
+        const div = document.createElement('div');
+        div.className = 'card-muted grid-3 req-row';
+        div.style.alignItems = 'end';
+        div.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Skill Name *</label>
+            <input type="text" class="input r-name" required value="${esc(skillObj?.name || '')}" placeholder="e.g. SQL">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weight *</label>
+            <input type="number" class="input font-mono r-weight" required min="1" max="100" value="${Number(skillObj?.weight) || 10}">
+          </div>
+          <div class="flex gap-2 items-center">
+            <input type="text" class="input r-why" value="${esc(skillObj?.why || '')}" placeholder="Why it matters (optional)">
+            <button type="button" class="btn btn-ghost btn-sm rm-row" aria-label="Remove">×</button>
+          </div>
+        `;
+        div.querySelector('.rm-row').addEventListener('click', () => div.remove());
+        reqContainer.appendChild(div);
+      }
+
+      if (existing) {
+        document.getElementById('jrs-title').textContent = `Edit Job Role · ${existing.name}`;
+        document.getElementById('jr-name').value = existing.name;
+        document.getElementById('jr-status').value = existing.status || 'Active';
+        document.getElementById('jr-desc').value = existing.description || '';
+        document.getElementById('jr-cutoff').value = existing.cutoff || 75;
+        (existing.requiredSkills || []).forEach(s => addRow(s));
+      } else {
+        addRow({ name: '', weight: 10, why: '' });
+      }
+
+      document.getElementById('add-req-row').addEventListener('click', () => addRow({ name: '', weight: 10, why: '' }));
+
+      document.getElementById('jrs-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const skills = [];
+        reqContainer.querySelectorAll('.req-row').forEach(row => {
+          const n = row.querySelector('.r-name').value.trim();
+          const w = Number(row.querySelector('.r-weight').value) || 0;
+          const why = row.querySelector('.r-why').value.trim();
+          if (n && w > 0) skills.push({ name: n, weight: w, why });
+        });
+        if (!skills.length) {
+          VP.ui.showToast('Add at least one required skill with weight > 0.', 'danger');
+          return;
+        }
+        await VP.placement.upsertRole({
+          id: existing ? existing.id : null,
+          name: document.getElementById('jr-name').value,
+          status: document.getElementById('jr-status').value,
+          description: document.getElementById('jr-desc').value,
+          cutoff: Number(document.getElementById('jr-cutoff').value) || 75,
+          requiredSkills: skills
+        });
+        VP.ui.showToast('Job role saved.', 'success');
+        setTimeout(() => VP.router.goTo('pages/admin/job-roles.html'), 400);
+      });
+    })();
+  </script>
+</body>
+</html>

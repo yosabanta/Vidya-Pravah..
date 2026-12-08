@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaint Details — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="detail-root"></main>
+  </div>
+
+  <div id="reopen-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reopen-title">
+    <div class="modal-panel">
+      <h3 id="reopen-title" class="headline-md text-main">Reopen Complaint?</h3>
+      <p class="body-sm text-muted">Reopening resets the status to REOPENED and recalculates the SLA target.</p>
+      <div class="form-group">
+        <label for="reopen-reason" class="form-label">Reason for Reopening</label>
+        <textarea id="reopen-reason" rows="3" placeholder="Explain why the issue persists..." class="textarea"></textarea>
+      </div>
+      <div class="flex justify-end gap-3 pt-4 border-top">
+        <button type="button" id="cancel-reopen" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-reopen" class="btn btn-primary">Confirm Reopen</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Complaint Details',
+        activeNav: 'complaints',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'My Complaints', path: 'pages/student/my-complaints.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const root = document.getElementById('detail-root');
+
+      async function render() {
+        const cmp = id ? await VP.complaints.getById(id) : null;
+        if (!cmp || cmp.studentId !== user.id) {
+          root.innerHTML = `<div class="card">${VP.ui.emptyState('error', 'Complaint Not Found', 'Select a complaint from My Complaints.', '<a href="./my-complaints.html" class="btn btn-primary btn-sm">Back to My Complaints</a>')}</div>`;
+          return;
+        }
+        const eff = VP.complaints.effectiveStatus(cmp);
+        const canReopen = cmp.status === 'RESOLVED' || cmp.status === 'REJECTED';
+
+        root.innerHTML = `
+          <section class="card">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="mono-md text-secondary">${esc(cmp.id)}</span>
+                  ${VP.ui.statusBadge(eff)}
+                  <span class="badge badge-neutral">${esc(cmp.category)}</span>
+                </div>
+                <h2 class="headline-lg text-main">${esc(cmp.subject)}</h2>
+              </div>
+              ${canReopen ? `<button type="button" id="open-reopen-btn" class="btn btn-secondary"><span class="material-symbols-outlined text-primary" style="font-size:18px;">replay</span><span>Reopen Complaint</span></button>` : ''}
+            </div>
+          </section>
+
+          <div class="grid-12">
+            <div class="col-span-7 flex flex-col gap-5">
+              <section class="card">
+                <h3 class="headline-md text-main">Description</h3>
+                <p class="body-md text-muted">${esc(cmp.description)}</p>
+                ${cmp.referenceUrl ? `<a href="${esc(cmp.referenceUrl)}" target="_blank" rel="noopener noreferrer" class="label-md text-secondary">View Attached Reference Link →</a>` : ''}
+                <div class="grid-3 pt-4 border-top">
+                  <div><div class="label-sm text-muted">Submitted</div><div class="mono-sm text-main">${VP.ui.formatDateTime(cmp.createdAt)}</div></div>
+                  <div><div class="label-sm text-muted">Assigned To</div><div class="body-md text-main">${esc(cmp.assignedToName || 'Unassigned')}</div></div>
+                  <div><div class="label-sm text-muted">SLA Deadline</div><div class="mono-sm text-secondary">${VP.ui.formatDateTime(cmp.slaDeadline)}</div></div>
+                </div>
+              </section>
+
+              <section class="card">
+                <h3 class="headline-md text-main">Resolution Notes</h3>
+                <div class="card-muted">
+                  <p class="body-md text-main">${esc(cmp.resolutionNotes || 'No resolution notes recorded yet.')}</p>
+                </div>
+              </section>
+            </div>
+
+            <section class="card col-span-5">
+              <h3 class="headline-md text-main">Status History Timeline</h3>
+              <ol class="timeline">
+                ${(cmp.timeline || []).map(ev => `
+                  <li class="timeline-item">
+                    <span class="timeline-dot" aria-hidden="true"></span>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="label-md text-main">${esc(ev.status)}</span>
+                      <span class="mono-sm text-muted">${VP.ui.formatDateTime(ev.at)}</span>
+                    </div>
+                    <p class="body-sm text-muted">${esc(ev.note)}</p>
+                  </li>
+                `).join('')}
+              </ol>
+            </section>
+          </div>
+        `;
+
+        const modal = document.getElementById('reopen-modal');
+        document.getElementById('open-reopen-btn')?.addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('cancel-reopen').onclick = () => modal.classList.add('hidden');
+        document.getElementById('confirm-reopen').onclick = async () => {
+          await VP.complaints.reopenComplaint(cmp.id, document.getElementById('reopen-reason').value, user);
+          modal.classList.add('hidden');
+          VP.ui.showToast('Complaint reopened.', 'warning');
+          await render();
+        };
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

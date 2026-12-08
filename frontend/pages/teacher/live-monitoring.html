@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Attendance Monitoring — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="lm-root"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const actor = await VP.nav.mountShell({
+        title: 'Live Attendance Monitoring',
+        activeNav: 'live-monitoring',
+        allowedRoles: ['TEACHER', 'LAB_ASSISTANT', 'ADMIN']
+      });
+      if (!actor) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const sessions = await VP.attendance.getSessions();
+      const sess = id ? sessions.find(s => s.id === id) : (sessions.find(s => s.status === 'ACTIVE') || sessions[0]);
+      const root = document.getElementById('lm-root');
+
+      if (!sess) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('sensors', 'No Attendance Sessions', 'Create or get assigned an attendance session to monitor live check-ins.')}</div>`;
+        return;
+      }
+
+      async function render() {
+        const recs = await VP.attendance.getRecords(sess.id);
+        root.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="headline-lg text-main">${esc(sess.subject)} · ${esc(sess.className)}</h2>
+              <p class="body-md text-muted">Session ${esc(sess.id)} · ${VP.ui.statusBadge(sess.status)} · ${esc(sess.attendanceMode)}</p>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              ${sess.status === 'ACTIVE' ? `<a href="./live-qr.html?id=${encodeURIComponent(sess.id)}" class="btn btn-secondary btn-sm">Show Rotating Segno QR</a>` : ''}
+              <button type="button" id="refresh-live" class="btn btn-secondary btn-sm">Refresh List</button>
+              <button type="button" id="end-sess-btn" class="btn btn-primary btn-sm">${sess.status === 'ACTIVE' ? 'End Session & View Report' : 'View Final Report'}</button>
+            </div>
+          </div>
+
+          <section class="grid-3">
+            <article class="kpi-card"><span class="label-md text-muted">Checked-In Present</span><div class="kpi-value text-success">${recs.length}</div></article>
+            <article class="kpi-card"><span class="label-md text-muted">Verification Mode</span><div class="headline-md text-secondary">${esc(sess.attendanceMode)}</div></article>
+            <article class="kpi-card"><span class="label-md text-muted">Session Status</span><div class="mt-1">${VP.ui.statusBadge(sess.status)}</div></article>
+          </section>
+
+          ${sess.status === 'ACTIVE' ? `
+            <section class="card">
+              <h3 class="headline-sm text-main">Authorized Manual Fallback Verification</h3>
+              <p class="body-sm text-muted">Use when a student experiences camera/lighting failure during biometric verification.</p>
+              <form id="manual-mark-form" class="flex flex-wrap gap-2">
+                <input id="mm-stu-id" type="text" required placeholder="Student User ID (e.g. usr_...)" class="input font-mono" style="flex:1;min-width:200px;">
+                <input id="mm-note" type="text" placeholder="Reason (e.g. Camera blocked)" class="input" style="flex:1;min-width:180px;">
+                <button type="submit" class="btn btn-secondary btn-sm">Mark Present Manually</button>
+              </form>
+            </section>
+          ` : ''}
+
+          <section class="table-card">
+            <div class="table-toolbar"><h3 class="headline-md text-main">Live Check-Ins</h3></div>
+            <div class="table-wrap">
+              ${recs.length ? `<table class="data-table"><thead><tr><th>Roll No</th><th>Student</th><th>Method</th><th>Distance</th><th>Time</th><th>Status</th></tr></thead><tbody>
+                ${recs.map(r => `<tr>
+                  <td class="mono-sm text-secondary">${esc(r.studentRoll || r.studentId)}</td>
+                  <td class="text-main">${esc(r.studentName)}</td>
+                  <td class="mono-sm text-muted">${esc(r.verificationMethod)}</td>
+                  <td class="mono-sm text-muted">${esc(r.distance)}</td>
+                  <td class="mono-sm text-muted">${VP.ui.formatDateTime(r.checkedInAt)}</td>
+                  <td>${VP.ui.statusBadge(r.status)}</td>
+                </tr>`).join('')}
+              </tbody></table>` : VP.ui.emptyState('sensors', 'Waiting for student check-ins', 'Students can scan the rotating QR code from their Student Portal.')}
+            </div>
+          </section>
+        `;
+
+        document.getElementById('refresh-live').addEventListener('click', render);
+        document.getElementById('end-sess-btn').addEventListener('click', async () => {
+          if (sess.status === 'ACTIVE') {
+            await VP.attendance.closeSession(sess.id);
+          }
+          VP.router.goTo(`pages/teacher/final-report.html?id=${encodeURIComponent(sess.id)}`);
+        });
+        document.getElementById('manual-mark-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await VP.attendance.manualMarkStudent(
+              sess.id,
+              document.getElementById('mm-stu-id').value.trim(),
+              document.getElementById('mm-note').value.trim()
+            );
+            VP.ui.showToast('Student marked present via manual verification.', 'success');
+            await render();
+          } catch (err) {
+            VP.ui.showToast(err.message || 'Manual verification failed.', 'danger');
+          }
+        });
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

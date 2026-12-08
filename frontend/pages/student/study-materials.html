@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Materials Library — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div>
+        <h2 class="headline-lg text-main">Study Materials Library</h2>
+        <p class="body-md text-muted">Academic resources published via external URLs by Teachers and Administrators.</p>
+      </div>
+      <section class="card">
+        <div class="flex flex-wrap gap-3">
+          <div class="input-icon-wrap" style="flex:1;min-width:220px;">
+            <span class="material-symbols-outlined input-icon-left">search</span>
+            <input id="m-search" type="search" placeholder="Search materials by title or subject..." class="input">
+          </div>
+          <select id="m-filter" class="select" style="width:auto;" aria-label="Filter by subject">
+            <option value="ALL">All Subjects</option>
+          </select>
+        </div>
+      </section>
+      <div id="mat-grid" class="grid-3"></div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Study Materials Library',
+        activeNav: 'materials',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const materials = await VP.campus.getMaterials();
+      const sel = document.getElementById('m-filter');
+      Array.from(new Set(materials.map(m => m.subject).filter(Boolean))).forEach(s => {
+        const o = document.createElement('option');
+        o.value = s;
+        o.textContent = s;
+        sel.appendChild(o);
+      });
+
+      function render() {
+        const q = document.getElementById('m-search').value.trim().toLowerCase();
+        const subj = sel.value;
+        const filtered = materials.filter(m =>
+          (subj === 'ALL' || m.subject === subj) &&
+          (!q || m.title.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q))
+        );
+        const grid = document.getElementById('mat-grid');
+        if (!filtered.length) {
+          grid.className = 'card';
+          grid.innerHTML = VP.ui.emptyState('menu_book', 'No study materials published yet', 'Teachers and Admins can publish academic resource URLs here.');
+          return;
+        }
+        grid.className = 'grid-3';
+        grid.innerHTML = filtered.map(m => `
+          <article class="card" style="justify-content:space-between;">
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between items-center gap-2">
+                <span class="badge badge-secondary">${esc(m.resourceType)}</span>
+                <span class="mono-sm text-muted">${VP.ui.formatDate(m.createdAt)}</span>
+              </div>
+              <h3 class="headline-sm text-main">${esc(m.title)}</h3>
+              <p class="body-sm text-muted">${esc(m.subject)} · ${esc(m.authorName)}</p>
+            </div>
+            <div class="flex justify-between items-center pt-4 border-top">
+              <a href="./material-details.html?id=${encodeURIComponent(m.id)}" class="label-md text-secondary">Details</a>
+              <a href="${esc(m.externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Resource</a>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.getElementById('m-search').addEventListener('input', render);
+      sel.addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

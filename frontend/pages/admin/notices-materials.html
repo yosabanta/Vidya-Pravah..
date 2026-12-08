@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notices &amp; Academic Materials — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div>
+        <h2 class="headline-lg text-main">Admin Notices &amp; Academic Materials</h2>
+        <p class="body-md text-muted">Publish institutional notices and external-URL study materials (no binary uploads).</p>
+      </div>
+
+      <div class="grid-2">
+        <form id="an-form" class="card">
+          <h3 class="headline-md text-main">Publish Institutional Notice</h3>
+          <div class="form-group"><label for="an-title" class="form-label">Title *</label><input id="an-title" type="text" required class="input"></div>
+          <div class="form-group"><label for="an-subj" class="form-label">Category / Unit *</label><input id="an-subj" type="text" required placeholder="e.g. Administration, Exam Cell" class="input"></div>
+          <div class="form-group"><label for="an-body" class="form-label">Announcement Body *</label><textarea id="an-body" rows="3" required class="textarea"></textarea></div>
+          <div class="form-group"><label for="an-url" class="form-label">Optional Attachment URL</label><input id="an-url" type="url" placeholder="https://..." class="input"></div>
+          <button type="submit" class="btn btn-primary">Publish Notice</button>
+        </form>
+
+        <form id="am-form" class="card">
+          <h3 class="headline-md text-main">Add Study Material (External URL)</h3>
+          <div class="form-group"><label for="am-title" class="form-label">Title *</label><input id="am-title" type="text" required class="input"></div>
+          <div class="grid-2">
+            <div class="form-group"><label for="am-subj" class="form-label">Subject *</label><input id="am-subj" type="text" required class="input"></div>
+            <div class="form-group"><label for="am-type" class="form-label">Type</label><select id="am-type" class="select"><option>PDF Link</option><option>Slides Link</option><option>Lab Manual URL</option><option>Documentation</option></select></div>
+          </div>
+          <div class="form-group"><label for="am-url" class="form-label">External Resource URL *</label><input id="am-url" type="url" required placeholder="https://..." class="input"></div>
+          <div class="form-group"><label for="am-desc" class="form-label">Description</label><textarea id="am-desc" rows="2" class="textarea"></textarea></div>
+          <button type="submit" class="btn btn-primary">Publish Material Link</button>
+        </form>
+      </div>
+
+      <div class="grid-2">
+        <section class="card"><h3 class="headline-md text-main">Published Notices</h3><div id="an-list" class="divide-list"></div></section>
+        <section class="card"><h3 class="headline-md text-main">Published Material Links</h3><div id="am-list" class="divide-list"></div></section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const admin = await VP.nav.mountShell({
+        title: 'Notices & Materials',
+        activeNav: 'notices',
+        allowedRoles: ['ADMIN']
+      });
+      if (!admin) return;
+      const esc = VP.ui.escapeHtml;
+
+      async function render() {
+        const notices = await VP.campus.getNotices();
+        const mats = await VP.campus.getMaterials();
+        document.getElementById('an-list').innerHTML = notices.length
+          ? notices.map(n => `<div class="flex justify-between items-center gap-2" style="padding:10px 0;"><div><div class="label-md text-main">${esc(n.title)}</div><div class="body-sm text-muted">${esc(n.subject)} · ${esc(n.authorName)}</div></div><button type="button" class="btn btn-ghost btn-sm del-n" data-id="${esc(n.id)}">Delete</button></div>`).join('')
+          : VP.ui.emptyState('campaign', 'No notices yet', 'Publish an announcement above.');
+
+        document.getElementById('am-list').innerHTML = mats.length
+          ? mats.map(m => `<div class="flex justify-between items-center gap-2" style="padding:10px 0;"><div><div class="label-md text-main">${esc(m.title)}</div><div class="body-sm text-muted">${esc(m.subject)} · ${esc(m.resourceType)}</div></div><button type="button" class="btn btn-ghost btn-sm del-m" data-id="${esc(m.id)}">Delete</button></div>`).join('')
+          : VP.ui.emptyState('menu_book', 'No materials yet', 'Add an external URL study resource above.');
+
+        document.querySelectorAll('.del-n').forEach(b => b.addEventListener('click', async () => { await VP.campus.deleteNotice(b.dataset.id); await render(); }));
+        document.querySelectorAll('.del-m').forEach(b => b.addEventListener('click', async () => { await VP.campus.deleteMaterial(b.dataset.id); await render(); }));
+      }
+
+      document.getElementById('an-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await VP.campus.createNotice(admin, {
+          title: document.getElementById('an-title').value,
+          subject: document.getElementById('an-subj').value,
+          body: document.getElementById('an-body').value,
+          attachmentUrl: document.getElementById('an-url').value
+        });
+        e.target.reset();
+        VP.ui.showToast('Notice published.', 'success');
+        await render();
+      });
+
+      document.getElementById('am-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await VP.campus.createMaterial(admin, {
+          title: document.getElementById('am-title').value,
+          subject: document.getElementById('am-subj').value,
+          resourceType: document.getElementById('am-type').value,
+          externalUrl: document.getElementById('am-url').value,
+          description: document.getElementById('am-desc').value
+        });
+        e.target.reset();
+        VP.ui.showToast('Material link published.', 'success');
+        await render();
+      });
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Management — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Placement Skill Taxonomy</h2>
+          <p class="body-md text-muted">Define standardized skills and explanations used across job roles and student skill-gap analysis.</p>
+        </div>
+        <a href="./add-edit-skill.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+          <span>Add Skill</span>
+        </a>
+      </div>
+      <section class="table-card">
+        <div id="sk-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      const admin = await VP.nav.mountShell({
+        title: 'Skill Management',
+        activeNav: 'skills',
+        allowedRoles: ['ADMIN']
+      });
+      if (!admin) return;
+      const esc = VP.ui.escapeHtml;
+      const list = await VP.placement.getSkills();
+      const wrap = document.getElementById('sk-wrap');
+      wrap.innerHTML = list.length
+        ? `<table class="data-table"><thead><tr><th>Skill</th><th>Domain</th><th>Benchmark</th><th>Why It Matters</th><th class="text-right">Action</th></tr></thead><tbody>
+            ${list.map(s => `<tr>
+              <td class="label-md text-main">${esc(s.name)}</td>
+              <td class="body-sm text-muted">${esc(s.domain)}</td>
+              <td class="mono-sm text-secondary">Level ${s.benchmarkLevel}/5</td>
+              <td class="body-sm text-muted">${esc(s.whyItMatters || '—')}</td>
+              <td class="text-right"><a href="./add-edit-skill.html?id=${encodeURIComponent(s.id)}" class="label-md text-secondary">Edit</a></td>
+            </tr>`).join('')}
+          </tbody></table>`
+        : VP.ui.emptyState('psychology', 'No skills in taxonomy yet', 'Add skills to standardize competencies across roles.', '<a href="./add-edit-skill.html" class="btn btn-primary btn-sm">Add Skill</a>');
+    })();
+  </script>
+</body>
+</html>

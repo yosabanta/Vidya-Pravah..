@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance QR Scanner — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:740px;">
+      <div id="enroll-warning" class="alert alert-info hidden">
+        <span class="material-symbols-outlined text-secondary">info</span>
+        <span>You have not enrolled a face template. Biometric enrollment is optional—sessions allowing QR fallback will record QR attendance directly, or <a href="./face-enrollment-consent.html" class="text-secondary">enroll here</a>.</span>
+      </div>
+
+      <section class="card card-lg items-center text-center" style="gap:18px;">
+        <h2 class="headline-lg text-main">Scan Classroom Attendance QR</h2>
+        <div class="camera-stage">
+          <video id="att-qr-video" autoplay muted playsinline class="hidden"></video>
+          <canvas id="att-qr-canvas" class="hidden"></canvas>
+          <div id="att-qr-placeholder" class="flex flex-col items-center gap-2" style="padding:20px;">
+            <span class="material-symbols-outlined text-secondary" style="font-size:56px;">qr_code_scanner</span>
+            <span id="att-cam-status" class="body-sm text-muted">Click "Start Camera Scanner" (rear camera preferred on mobile) or enter the rotating session token below.</span>
+          </div>
+        </div>
+
+        <button type="button" id="start-qr-cam" class="btn btn-secondary btn-sm">
+          <span class="material-symbols-outlined" style="font-size:18px;">videocam</span>
+          <span>Start Camera Scanner</span>
+        </button>
+
+        <div id="qr-err" class="alert alert-danger w-full hidden"></div>
+
+        <form id="manual-code-form" class="w-full flex flex-col gap-3" style="max-width:460px;text-align:left;">
+          <label for="session-code-input" class="form-label">Session QR Token (Manual Fallback)</label>
+          <div class="flex gap-2">
+            <input id="session-code-input" type="text" required placeholder="Paste active session QR token" class="input font-mono">
+            <button type="submit" id="qr-submit-btn" class="btn btn-primary">Verify &amp; Continue</button>
+          </div>
+        </form>
+
+        <div id="active-sessions-hint" class="w-full card-muted hidden" style="text-align:left;">
+          <div class="label-sm text-muted">Active Sessions on Campus</div>
+          <div id="active-sessions-list" class="flex flex-col gap-2 mt-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Attendance QR Scanner',
+        activeNav: 'attendance',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Attendance History', path: 'pages/student/attendance-history.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+
+      const bioStatus = await VP.attendance.getBiometricStatus().catch(() => ({ consent_given: false, enrollment_status: 'Not Enrolled' }));
+      if (bioStatus.enrollment_status !== 'Enrolled') {
+        document.getElementById('enroll-warning').classList.remove('hidden');
+      }
+
+      const activeSessions = (await VP.attendance.getSessions()).filter(s => s.status === 'ACTIVE');
+      if (activeSessions.length) {
+        const hint = document.getElementById('active-sessions-hint');
+        const list = document.getElementById('active-sessions-list');
+        hint.classList.remove('hidden');
+        list.innerHTML = activeSessions.map(s => `
+          <div class="flex flex-wrap items-center justify-between gap-2 body-sm">
+            <span class="text-main">${esc(s.subject)} (${esc(s.className)})</span>
+            <span class="text-muted">${esc(s.attendanceMode)} · Scan QR on classroom screen</span>
+          </div>
+        `).join('');
+      }
+
+      let stream = null;
+      let rafId = null;
+      let isSubmitting = false;
+
+      async function proceedWithCode(code) {
+        if (isSubmitting) return;
+        isSubmitting = true;
+        const submitBtn = document.getElementById('qr-submit-btn');
+        if (submitBtn) submitBtn.disabled = true;
+
+        const errBox = document.getElementById('qr-err');
+        errBox.classList.add('hidden');
+        const check = await VP.attendance.validateSessionToken(code);
+        if (!check.ok) {
+          errBox.textContent = check.error;
+          errBox.classList.remove('hidden');
+          isSubmitting = false;
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (rafId) cancelAnimationFrame(rafId);
+
+        if (check.requiresBiometric) {
+          VP.storage.writeObj('pending_checkin', { sessionId: check.session.id, token: String(code).trim() });
+          VP.router.goTo('pages/student/blink-liveness.html');
+          return;
+        }
+
+        // Authorized QR fallback or QR_ONLY session
+        const res = await VP.attendance.submitCheckIn(user, {
+          sessionId: check.session.id,
+          token: String(code).trim(),
+          verificationReceiptId: null
+        });
+        VP.storage.writeObj('last_checkin_result', res);
+        VP.router.goTo('pages/student/attendance-result.html');
+      }
+
+      document.getElementById('manual-code-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await proceedWithCode(document.getElementById('session-code-input').value);
+      });
+
+      document.getElementById('start-qr-cam').addEventListener('click', async () => {
+        const statusEl = document.getElementById('att-cam-status');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusEl.textContent = 'Camera API unavailable in this browser context. Use manual token entry below.';
+          return;
+        }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          });
+          const video = document.getElementById('att-qr-video');
+          const canvas = document.getElementById('att-qr-canvas');
+          video.srcObject = stream;
+          video.classList.remove('hidden');
+          document.getElementById('att-qr-placeholder').classList.add('hidden');
+
+          const detector = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+          const tick = async () => {
+            if (isSubmitting) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+              if (detector) {
+                try {
+                  const codes = await detector.detect(video);
+                  if (codes.length && codes[0].rawValue) {
+                    await proceedWithCode(codes[0].rawValue);
+                    return;
+                  }
+                } catch (_) {}
+              } else if (typeof window.jsQR === 'function') {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const decoded = window.jsQR(img.data, img.width, img.height);
+                if (decoded && decoded.data) {
+                  await proceedWithCode(decoded.data);
+                  return;
+                }
+              }
+            }
+            rafId = requestAnimationFrame(tick);
+          };
+          rafId = requestAnimationFrame(tick);
+        } catch (err) {
+          statusEl.textContent = `Camera permission denied (${err.name || 'Error'}). Use manual token fallback below.`;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

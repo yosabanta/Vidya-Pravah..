@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Guard Dashboard — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Security Guard Dashboard</h2>
+          <p class="body-md text-muted">Verify hosteler one-time gate-pass QR codes and reject reused, expired, or invalid tokens.</p>
+        </div>
+        <a href="./qr-scanner.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">qr_code_scanner</span>
+          <span>Open QR Scanner</span>
+        </a>
+      </div>
+
+      <section class="grid-3">
+        <article class="kpi-card"><span class="label-md text-muted">Valid Passes Verified</span><div id="g-val" class="kpi-value text-success">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Rejected Attempts</span><div id="g-rej" class="kpi-value text-danger">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Total Scans Logged</span><div id="g-tot" class="kpi-value text-secondary">0</div></article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <h3 class="headline-md text-main">Recent QR Verifications</h3>
+          <a href="./history.html" class="label-md text-secondary">Full Verification History →</a>
+        </div>
+        <div id="g-recent-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script>
+    (async function () {
+      const guard = await VP.nav.mountShell({
+        title: 'Security Guard Dashboard',
+        activeNav: 'dashboard',
+        allowedRoles: ['GUARD']
+      });
+      if (!guard) return;
+      const esc = VP.ui.escapeHtml;
+      const logs = await VP.gatePasses.getGuardLogs();
+
+      document.getElementById('g-val').textContent = logs.filter(l => l.result === 'VALID').length;
+      document.getElementById('g-rej').textContent = logs.filter(l => l.result !== 'VALID').length;
+      document.getElementById('g-tot').textContent = logs.length;
+
+      const wrap = document.getElementById('g-recent-wrap');
+      wrap.innerHTML = logs.length
+        ? `<table class="data-table"><thead><tr><th>Time</th><th>Pass / Token</th><th>Student</th><th>Result</th><th>Details</th></tr></thead><tbody>
+            ${logs.slice(0, 6).map(l => `<tr>
+              <td class="mono-sm text-muted">${VP.ui.formatDateTime(l.scannedAt)}</td>
+              <td class="mono-sm text-secondary">${esc(l.passId || l.token)}</td>
+              <td class="body-sm text-main">${esc(l.studentName || '—')}</td>
+              <td>${VP.ui.statusBadge(l.result)}</td>
+              <td class="body-sm text-muted">${esc(l.reason)}</td>
+            </tr>`).join('')}
+          </tbody></table>`
+        : VP.ui.emptyState('qr_code_scanner', 'No scans logged yet', 'Open the QR Scanner to verify an approved student gate pass.', '<a href="./qr-scanner.html" class="btn btn-primary btn-sm">Open QR Scanner</a>');
+    })();
+  </script>
+</body>
+</html>

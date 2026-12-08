@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit New Complaint — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:860px;">
+      <div>
+        <h2 class="headline-lg text-main">Submit New Complaint</h2>
+        <p class="body-md text-muted">Your complaint receives a unique reference ID and an automatic SLA target based on campus SLA policies.</p>
+      </div>
+
+      <form id="new-cmp-form" class="card card-lg" novalidate>
+        <div class="form-group">
+          <label for="cmp-cat" class="form-label">Complaint Category *</label>
+          <select id="cmp-cat" required class="select">
+            <option value="">Select a category...</option>
+            <option value="IT & Network">IT &amp; Network</option>
+            <option value="Hostel Maintenance">Hostel Maintenance</option>
+            <option value="Academic & Labs">Academic &amp; Labs</option>
+            <option value="Dining & Mess">Dining &amp; Mess</option>
+            <option value="Campus Security">Campus Security</option>
+          </select>
+          <span id="err-cat" class="input-error hidden">Please select a category.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="cmp-subj" class="form-label">Subject * (minimum 6 characters)</label>
+          <input id="cmp-subj" type="text" required placeholder="Brief summary of the issue" class="input">
+          <span id="err-subj" class="input-error hidden">Subject must be at least 6 characters.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="cmp-desc" class="form-label">Detailed Description * (minimum 10 characters)</label>
+          <textarea id="cmp-desc" rows="5" required placeholder="Describe location, symptoms, and when it started..." class="textarea"></textarea>
+          <span id="err-desc" class="input-error hidden">Description must be at least 10 characters.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="cmp-ref" class="form-label">Optional Reference Link (URL)</label>
+          <input id="cmp-ref" type="url" placeholder="https://... (optional screenshot or log link; binary uploads disabled in prototype)" class="input">
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <a href="./my-complaints.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Submit Complaint</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Submit New Complaint',
+        activeNav: 'complaints',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'My Complaints', path: 'pages/student/my-complaints.html' }
+      });
+      if (!user) return;
+
+      document.getElementById('new-cmp-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const cat = document.getElementById('cmp-cat').value;
+        const subj = document.getElementById('cmp-subj').value.trim();
+        const desc = document.getElementById('cmp-desc').value.trim();
+        const ref = document.getElementById('cmp-ref').value.trim();
+
+        document.getElementById('err-cat').classList.toggle('hidden', !!cat);
+        document.getElementById('err-subj').classList.toggle('hidden', subj.length >= 6);
+        document.getElementById('err-desc').classList.toggle('hidden', desc.length >= 10);
+
+        if (!cat || subj.length < 6 || desc.length < 10) return;
+
+        const created = await VP.complaints.createComplaint(user, { category: cat, subject: subj, description: desc, referenceUrl: ref });
+        VP.ui.showToast(`Complaint ${created.id} submitted.`, 'success');
+        setTimeout(() => VP.router.goTo(`pages/student/complaint-details.html?id=${encodeURIComponent(created.id)}`), 450);
+      });
+    })();
+  </script>
+</body>
+</html>

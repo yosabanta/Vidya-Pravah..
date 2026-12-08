@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Verification Result — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="res-root" style="max-width:600px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Attendance Verification Result',
+        activeNav: 'attendance',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const res = VP.storage.readObj('last_checkin_result', null);
+      const root = document.getElementById('res-root');
+
+      if (!res) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('fact_check', 'No Recent Check-In Result', 'Scan a session QR code to verify attendance.', '<a href="./attendance-qr-scanner.html" class="btn btn-primary btn-sm">Open QR Scanner</a>')}</div>`;
+        return;
+      }
+
+      if (res.ok) {
+        const rec = res.record;
+        root.innerHTML = `
+          <div class="card card-lg items-center text-center" style="border-color:rgba(57,255,20,0.45);gap:18px;">
+            <div class="empty-state-icon" style="background:var(--success-container);color:var(--color-success);border-color:rgba(57,255,20,0.4);">
+              <span class="material-symbols-outlined" style="font-size:30px;">verified</span>
+            </div>
+            <span class="badge badge-success">${esc(rec.verificationMethod || 'BIOMETRIC_LIVENESS_QR')}</span>
+            <h2 class="headline-lg text-main">Present — Attendance Recorded</h2>
+            <div class="card-muted w-full" style="text-align:left;">
+              <div class="divide-list">
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Subject</span><span class="label-md text-main">${esc(rec.subject)} (${esc(rec.className)})</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Time</span><span class="mono-sm text-secondary">${VP.ui.formatDateTime(rec.checkedInAt)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Euclidean Distance</span><span class="mono-sm text-success">${esc(rec.distance)}</span></div>
+                <div class="flex justify-between" style="padding:8px 0;"><span class="body-sm text-muted">Verification Mode</span><span class="badge badge-success">${esc(rec.verificationMethod || 'Verified')}</span></div>
+              </div>
+            </div>
+            <a href="./attendance-history.html" class="btn btn-primary w-full">View Attendance History</a>
+          </div>
+        `;
+      } else {
+        root.innerHTML = `
+          <div class="card card-lg card-danger items-center text-center" style="gap:18px;">
+            <div class="empty-state-icon" style="background:var(--danger-container);color:var(--color-danger);border-color:rgba(225,29,72,0.45);">
+              <span class="material-symbols-outlined" style="font-size:30px;">gpp_bad</span>
+            </div>
+            <span class="badge badge-danger">${esc(res.status || 'VERIFICATION FAILED')}</span>
+            <h2 class="headline-lg text-main">Attendance Verification Failed</h2>
+            <p class="body-md text-muted">${esc(res.reason)}</p>
+            <div class="flex flex-wrap gap-3 w-full">
+              <a href="./attendance-qr-scanner.html" class="btn btn-secondary" style="flex:1;">Try Again</a>
+              <a href="./attendance-history.html" class="btn btn-primary" style="flex:1;">Attendance History</a>
+            </div>
+          </div>
+        `;
+      }
+    })();
+  </script>
+</body>
+</html>

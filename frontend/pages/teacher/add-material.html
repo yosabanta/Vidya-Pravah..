@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Study Material — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:780px;">
+      <form id="am-form" class="card card-lg">
+        <h2 class="headline-lg text-main">Add Study Material (External URL)</h2>
+        <p class="body-sm text-muted">Provide a verified external resource URL (PDF, slides, repository, or lecture link). Binary file uploads are not used.</p>
+        <div class="form-group">
+          <label for="m-title" class="form-label">Material Title *</label>
+          <input id="m-title" type="text" required placeholder="e.g. Unit 4: Virtual Memory Notes" class="input">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="m-subj" class="form-label">Subject *</label>
+            <input id="m-subj" type="text" required placeholder="e.g. CS-304 Operating Systems" class="input">
+          </div>
+          <div class="form-group">
+            <label for="m-type" class="form-label">Resource Type</label>
+            <select id="m-type" class="select">
+              <option value="PDF Link">PDF Link</option>
+              <option value="Slides Link">Slides Link</option>
+              <option value="Lab Manual URL">Lab Manual URL</option>
+              <option value="Documentation">Documentation</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="m-url" class="form-label">External Resource URL *</label>
+          <input id="m-url" type="url" required placeholder="https://..." class="input">
+        </div>
+        <div class="form-group">
+          <label for="m-desc" class="form-label">Description</label>
+          <textarea id="m-desc" rows="3" placeholder="Brief summary of topics covered..." class="textarea"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <a href="./materials.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Publish Material Link</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const teacher = await VP.nav.mountShell({
+        title: 'Add Study Material',
+        activeNav: 'materials',
+        allowedRoles: ['TEACHER'],
+        breadcrumb: { label: 'Study Materials', path: 'pages/teacher/materials.html' }
+      });
+      if (!teacher) return;
+
+      document.getElementById('am-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await VP.campus.createMaterial(teacher, {
+          title: document.getElementById('m-title').value,
+          subject: document.getElementById('m-subj').value,
+          resourceType: document.getElementById('m-type').value,
+          externalUrl: document.getElementById('m-url').value,
+          description: document.getElementById('m-desc').value
+        });
+        VP.ui.showToast('Study material published.', 'success');
+        setTimeout(() => VP.router.goTo('pages/teacher/materials.html'), 400);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:960px;">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Notifications</h2>
+          <p class="body-md text-muted">Prototype alerts generated from your complaint, gate pass, and attendance updates.</p>
+        </div>
+        <button type="button" id="mark-all-btn" class="btn btn-secondary btn-sm">Mark All Read</button>
+      </div>
+      <section id="notif-list" class="card" style="padding:0;overflow:hidden;"></section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Notifications',
+        activeNav: 'notifications',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+
+      async function render() {
+        const mine = await VP.api.get('/dashboards/notifications');
+        const box = document.getElementById('notif-list');
+        if (!mine.length) {
+          box.innerHTML = VP.ui.emptyState('notifications_none', 'No notifications', 'Updates about your complaints, gate passes, and attendance will appear here.');
+          return;
+        }
+        box.innerHTML = `<div class="divide-list">${mine.map(n => `
+          <div class="flex flex-wrap items-center justify-between gap-3" style="padding:16px 20px;">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                ${!n.read ? '<span class="badge badge-primary">New</span>' : ''}
+                <span class="headline-sm text-main">${esc(n.title)}</span>
+              </div>
+              <p class="body-sm text-muted mt-1">${esc(n.message)}</p>
+              <span class="mono-sm text-muted">${VP.ui.formatDateTime(n.created_at || n.createdAt)}</span>
+            </div>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      document.getElementById('mark-all-btn').addEventListener('click', async () => {
+        await VP.api.post('/dashboards/notifications/read-all', {});
+        VP.ui.showToast('All notifications marked read.', 'success');
+        await render();
+      });
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Placement Profile — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="sp-root" style="max-width:960px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      const admin = await VP.nav.mountShell({
+        title: 'Individual Student Placement Profile',
+        activeNav: 'cohort',
+        allowedRoles: ['ADMIN'],
+        breadcrumb: { label: 'Cohort Readiness', path: 'pages/admin/cohort-readiness.html' }
+      });
+      if (!admin) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const stu = (await VP.auth.getUsers()).find(u => u.id === id && u.role === 'STUDENT');
+      const root = document.getElementById('sp-root');
+
+      if (!stu) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('person_search', 'Student Not Found', 'Select a student from Cohort Readiness.', '<a href="./cohort-readiness.html" class="btn btn-primary btn-sm">Back to Cohort</a>')}</div>`;
+        return;
+      }
+
+      const rd = await VP.placement.getStudentReadiness(stu);
+      root.innerHTML = `
+        <section class="card">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="headline-lg text-main">${esc(stu.fullName)}</h2>
+              <p class="body-md text-muted">Roll <span class="mono-sm text-secondary">${esc(stu.rollNumber || '—')}</span> · ${esc(stu.department || 'General')} · CGPA: <span class="mono-sm text-main">${stu.cgpa ? Number(stu.cgpa).toFixed(2) : 'Not set'}</span></p>
+            </div>
+            <div class="text-right">
+              <div class="label-sm text-muted">Readiness (${esc(rd.role ? rd.role.name : 'No Role')})</div>
+              <div class="display-lg text-secondary">${rd.score}%</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid-2">
+          <section class="card">
+            <h3 class="headline-md text-main">Completed Skills (${(stu.skills || []).length})</h3>
+            <div class="flex flex-wrap gap-2">
+              ${(stu.skills || []).length ? (stu.skills || []).map(s => `<span class="badge badge-success">${esc(s)}</span>`).join('') : '<span class="body-sm text-muted">None recorded</span>'}
+            </div>
+          </section>
+          <section class="card">
+            <h3 class="headline-md text-main">Missing Required Skills (${rd.missing.length})</h3>
+            <div class="flex flex-wrap gap-2">
+              ${rd.missing.length ? rd.missing.map(m => `<span class="badge badge-danger">${esc(m.name)} (W:${m.weight})</span>`).join('') : '<span class="badge badge-success">No gaps</span>'}
+            </div>
+          </section>
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

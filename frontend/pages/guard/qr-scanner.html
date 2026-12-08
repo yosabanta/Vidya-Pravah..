@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gate Pass QR Scanner — VidyaPravah Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:780px;">
+      <div class="alert alert-info">
+        <span class="material-symbols-outlined text-secondary">verified_user</span>
+        <span><strong>Backend Atomic Verification:</strong> Every scan is verified live against FastAPI + MongoDB Atlas. Valid QR tokens are consumed atomically on first scan.</span>
+      </div>
+
+      <section class="card card-lg items-center text-center" style="gap:18px;">
+        <h2 class="headline-lg text-main">Gate Pass QR Scanner</h2>
+
+        <div class="camera-stage">
+          <video id="g-video" autoplay muted playsinline class="hidden"></video>
+          <canvas id="g-canvas" class="hidden"></canvas>
+          <div id="g-placeholder" class="flex flex-col items-center gap-2" style="padding:20px;">
+            <span class="material-symbols-outlined text-secondary" style="font-size:60px;">qr_code_scanner</span>
+            <span id="g-cam-msg" class="body-sm text-muted">Click "Start Camera QR Scanner" (rear camera preferred on mobile) or enter the token manually below.</span>
+          </div>
+        </div>
+
+        <button type="button" id="g-start-cam" class="btn btn-secondary btn-sm">
+          <span class="material-symbols-outlined" style="font-size:18px;">videocam</span>
+          <span>Start Camera QR Scanner</span>
+        </button>
+
+        <form id="g-verify-form" class="w-full flex flex-col gap-3" style="max-width:480px;text-align:left;">
+          <label for="g-token-input" class="form-label">Manual QR Token Entry (Fallback)</label>
+          <div class="flex gap-2">
+            <input id="g-token-input" type="text" required placeholder="Paste or type gate pass QR token" class="input font-mono">
+            <button type="submit" id="g-submit-btn" class="btn btn-primary">Verify QR</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script>
+    (async function () {
+      const guard = await VP.nav.mountShell({
+        title: 'Gate Pass QR Scanner',
+        activeNav: 'scanner',
+        allowedRoles: ['GUARD']
+      });
+      if (!guard) return;
+
+      let stream = null;
+      let rafId = null;
+      let isVerifying = false;
+
+      async function handleVerify(rawToken) {
+        if (isVerifying) return;
+        isVerifying = true;
+        const submitBtn = document.getElementById('g-submit-btn');
+        if (submitBtn) submitBtn.disabled = true;
+
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (rafId) cancelAnimationFrame(rafId);
+
+        const res = await VP.gatePasses.verifyQrToken(rawToken);
+        VP.storage.writeObj('last_guard_result', res);
+        const map = {
+          VALID: 'pages/guard/valid-qr.html',
+          ALREADY_USED: 'pages/guard/used-qr.html',
+          EXPIRED: 'pages/guard/expired-qr.html',
+          REVOKED: 'pages/guard/invalid-qr.html',
+          NOT_APPROVED: 'pages/guard/invalid-qr.html',
+          INVALID: 'pages/guard/invalid-qr.html'
+        };
+        VP.router.goTo(map[res.state] || 'pages/guard/invalid-qr.html');
+      }
+
+      document.getElementById('g-verify-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await handleVerify(document.getElementById('g-token-input').value);
+      });
+
+      document.getElementById('g-start-cam').addEventListener('click', async () => {
+        const msg = document.getElementById('g-cam-msg');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          msg.textContent = 'Camera API unavailable (requires HTTPS or localhost). Use manual token fallback below.';
+          return;
+        }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          });
+          const video = document.getElementById('g-video');
+          const canvas = document.getElementById('g-canvas');
+          video.srcObject = stream;
+          video.classList.remove('hidden');
+          document.getElementById('g-placeholder').classList.add('hidden');
+
+          const detector = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+          const tick = async () => {
+            if (isVerifying) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+              if (detector) {
+                try {
+                  const codes = await detector.detect(video);
+                  if (codes.length && codes[0].rawValue) {
+                    await handleVerify(codes[0].rawValue);
+                    return;
+                  }
+                } catch (_) {}
+              } else if (typeof window.jsQR === 'function') {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const decoded = window.jsQR(img.data, img.width, img.height);
+                if (decoded && decoded.data) {
+                  await handleVerify(decoded.data);
+                  return;
+                }
+              }
+            }
+            rafId = requestAnimationFrame(tick);
+          };
+          rafId = requestAnimationFrame(tick);
+        } catch (err) {
+          msg.textContent = `Camera permission denied (${err.name || 'Error'}). Use manual token fallback below.`;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

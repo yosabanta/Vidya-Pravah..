@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notice Management — VidyaPravah Teacher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Teacher Notice Management</h2>
+          <p class="body-md text-muted">Publish and manage academic announcements visible to students.</p>
+        </div>
+        <a href="./create-notice.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+          <span>Create Notice</span>
+        </a>
+      </div>
+      <section class="table-card">
+        <div id="tn-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const teacher = await VP.nav.mountShell({
+        title: 'Notice Management',
+        activeNav: 'notices',
+        allowedRoles: ['TEACHER']
+      });
+      if (!teacher) return;
+      const esc = VP.ui.escapeHtml;
+
+      async function render() {
+        const list = await VP.campus.getNotices();
+        const wrap = document.getElementById('tn-wrap');
+        wrap.innerHTML = list.length
+          ? `<table class="data-table"><thead><tr><th>Title</th><th>Subject</th><th>Published By</th><th>Date</th><th class="text-right">Action</th></tr></thead><tbody>
+              ${list.map(n => `<tr>
+                <td class="label-md text-main">${esc(n.title)}</td>
+                <td><span class="badge badge-secondary">${esc(n.subject)}</span></td>
+                <td class="body-sm text-muted">${esc(n.authorName)}</td>
+                <td class="mono-sm text-muted">${VP.ui.formatDateTime(n.createdAt)}</td>
+                <td class="text-right"><button type="button" class="btn btn-ghost btn-sm del-tn" data-id="${esc(n.id)}">Delete</button></td>
+              </tr>`).join('')}
+            </tbody></table>`
+          : VP.ui.emptyState('campaign', 'No notices published yet', 'Create a notice for your students.', '<a href="./create-notice.html" class="btn btn-primary btn-sm">Create Notice</a>');
+
+        wrap.querySelectorAll('.del-tn').forEach(b => {
+          b.addEventListener('click', async () => {
+            await VP.campus.deleteNotice(b.dataset.id);
+            VP.ui.showToast('Notice deleted.', 'info');
+            await render();
+          });
+        });
+      }
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

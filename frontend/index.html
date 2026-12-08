@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VidyaPravah — Campus Management &amp; Career Readiness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/global.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div class="public-shell">
+    <header class="public-container flex items-center justify-between gap-4" style="padding-bottom:16px;">
+      <a href="./index.html" class="brand-lockup">
+        <div class="brand-icon"><span class="material-symbols-outlined" style="font-size:20px;">hub</span></div>
+        <div class="flex flex-col">
+          <span class="headline-sm text-main">VidyaPravah</span>
+          <span class="label-sm text-muted">Campus Ecosystem</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-3 flex-wrap">
+        <a id="active-session-btn" href="#" class="btn btn-success btn-sm hidden">Resume Session</a>
+        <a href="./pages/auth/login.html" class="btn btn-secondary btn-sm">Sign In</a>
+        <a href="./pages/auth/register.html" class="btn btn-primary btn-sm">Student Register</a>
+      </div>
+    </header>
+
+    <main class="public-container flex flex-col gap-6" style="padding:24px 0;">
+      <div class="alert alert-info">
+        <span class="material-symbols-outlined text-secondary" style="font-size:20px;">info</span>
+        <div>
+          <strong>Frontend Prototype Mode:</strong> This build runs locally with browser <code>localStorage</code> and client-side simulation. No fake institutional records or hardcoded demo credentials are preloaded. Register a student account or create a local prototype session from Sign In to explore all 8 roles.
+        </div>
+      </div>
+
+      <section class="card card-lg" style="gap:20px;">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge badge-primary">8 Institutional Roles</span>
+          <span class="badge badge-secondary">5 Core Modules</span>
+          <span class="badge badge-success">Midnight Current UI</span>
+        </div>
+        <h1 class="display-lg text-main" style="max-width:780px;">One Campus. Every Workflow. One Connected Ecosystem.</h1>
+        <p class="body-lg text-muted" style="max-width:720px;">
+          VidyaPravah unifies complaint SLA tracking, hosteler one-time QR gate passes, weighted career placement readiness, privacy-first browser biometric attendance, and campus communication into one lightweight platform.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-4">
+          <a href="./pages/auth/login.html" class="btn btn-primary">
+            <span>Sign In to Portal</span>
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+          </a>
+          <a href="./pages/auth/register.html" class="btn btn-secondary">
+            <span class="material-symbols-outlined" style="font-size:18px;">school</span>
+            <span>Student Registration</span>
+          </a>
+          <button type="button" id="reset-proto-btn" class="btn btn-ghost">
+            <span class="material-symbols-outlined" style="font-size:18px;">restart_alt</span>
+            <span>Clear Local Prototype Data</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="headline-md text-main">Five Core Platform Modules</h2>
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon-tile"><span class="material-symbols-outlined text-primary">support_agent</span></div>
+            <h3 class="headline-sm text-main">Complaint &amp; SLA Control Tower</h3>
+            <p class="body-sm text-muted">Role-routed ticket submission, staff assignment, overdue tracking, and configurable SLA resolution targets.</p>
+          </article>
+          <article class="card">
+            <div class="icon-tile"><span class="material-symbols-outlined text-secondary">qr_code_2</span></div>
+            <h3 class="headline-sm text-main">Hostel Gate Pass &amp; One-Time QR</h3>
+            <p class="body-sm text-muted">Strict Hosteler-only (H1/H2) passes, Warden approval, and single-use Guard QR verification.</p>
+          </article>
+          <article class="card">
+            <div class="icon-tile"><span class="material-symbols-outlined text-success">insights</span></div>
+            <h3 class="headline-sm text-main">Placement Readiness</h3>
+            <p class="body-sm text-muted">Weighted skill-match scoring separate from CGPA, gap analysis, and free + institute-recommended courses.</p>
+          </article>
+          <article class="card">
+            <div class="icon-tile"><span class="material-symbols-outlined text-primary">face</span></div>
+            <h3 class="headline-sm text-main">Biometric Attendance</h3>
+            <p class="body-sm text-muted">Consent-first browser descriptor extraction (no raw image uploads), blink liveness, dynamic QR, and CSV export.</p>
+          </article>
+          <article class="card">
+            <div class="icon-tile"><span class="material-symbols-outlined text-secondary">campaign</span></div>
+            <h3 class="headline-sm text-main">Notices, Materials &amp; Help-a-Friend</h3>
+            <p class="body-sm text-muted">Official announcements, external-URL study resources, and prototype mock-OTP peer assistance workflows.</p>
+          </article>
+          <article class="card">
+            <div class="icon-tile"><span class="material-symbols-outlined text-warning">admin_panel_settings</span></div>
+            <h3 class="headline-sm text-main">Eight Strict Campus Roles</h3>
+            <p class="body-sm text-muted">STUDENT, ADMIN, WARDEN, HOSTEL_FACULTY, TEACHER, LAB_ASSISTANT, STAFF, and GUARD.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="public-container flex flex-wrap items-center justify-between gap-3 pt-4 border-top">
+      <span class="body-sm text-muted">VidyaPravah Campus Management &amp; Career Readiness Platform</span>
+      <span class="mono-sm text-muted">Frontend Prototype · Midnight Current Design System</span>
+    </footer>
+  </div>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/router.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/components.js"></script>
+  <script>
+    (async function () {
+      const user = VP.api.getToken() ? await VP.auth.fetchCurrentUser() : null;
+      const resumeBtn = document.getElementById('active-session-btn');
+      if (user) {
+        resumeBtn.classList.remove('hidden');
+        resumeBtn.href = VP.auth.getDashboardUrl(user.role);
+        resumeBtn.textContent = 'Open ' + (VP.auth.ROLE_LABELS[user.role] || user.role);
+      }
+      document.getElementById('reset-proto-btn').addEventListener('click', function () {
+        VP.ui.confirmDialog({
+          title: 'Sign Out & Clear Browser Session?',
+          message: 'This clears your browser authentication token and transient UI session cache.',
+          confirmText: 'Clear Session',
+          danger: true,
+          onConfirm: async function () {
+            await VP.auth.logout();
+            resumeBtn.classList.add('hidden');
+            VP.ui.showToast('Browser session cleared.', 'success');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

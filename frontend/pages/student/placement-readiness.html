@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Readiness — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Placement Readiness</h2>
+          <p class="body-md text-muted">Weighted skill-match score against Admin-configured career roles. CGPA is displayed separately.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="./skill-inventory.html" class="btn btn-secondary btn-sm">Skill Inventory</a>
+          <a href="./skill-gap-analysis.html" class="btn btn-secondary btn-sm">Skill Gaps</a>
+          <a href="./recommended-courses.html" class="btn btn-primary btn-sm">Recommended Courses</a>
+        </div>
+      </div>
+
+      <!-- Target Role & CGPA Selector -->
+      <section class="card">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="target-role-sel" class="form-label">Target Career Role</label>
+            <select id="target-role-sel" class="select"></select>
+          </div>
+          <form id="cgpa-form" class="form-group">
+            <label for="cgpa-input" class="form-label">Current CGPA (0–10, separate indicator)</label>
+            <div class="flex gap-2">
+              <input id="cgpa-input" type="number" step="0.01" min="0" max="10" placeholder="e.g. 8.40" class="input font-mono">
+              <button type="submit" class="btn btn-secondary">Update CGPA</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div id="placement-body"></div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      let user = await VP.nav.mountShell({
+        title: 'Placement Readiness',
+        activeNav: 'placement',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const sel = document.getElementById('target-role-sel');
+      const cgpaInput = document.getElementById('cgpa-input');
+      cgpaInput.value = user.cgpa || '';
+
+      async function render() {
+        user = VP.auth.getCurrentUser();
+        const { role, roles, score, matchedWeight, totalWeight, matched, missing } = await VP.placement.getStudentReadiness(user);
+
+        sel.innerHTML = roles.length
+          ? roles.map(r => `<option value="${esc(r.id)}" ${role && r.id === role.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')
+          : '<option value="">No career roles configured by Admin yet</option>';
+
+        const body = document.getElementById('placement-body');
+        if (!role) {
+          body.innerHTML = `<div class="card">${VP.ui.emptyState('work', 'No Job Roles Configured Yet', 'Ask an Admin to add career roles and weighted skills in Admin > Job Roles, or update your personal skills in Skill Inventory.', '<a href="./skill-inventory.html" class="btn btn-primary btn-sm">Manage My Skills</a>')}</div>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <section class="grid-3">
+            <article class="kpi-card">
+              <span class="label-md text-muted">Skill-Match Readiness</span>
+              <div class="flex items-baseline justify-between">
+                <span class="display-lg text-secondary">${score}%</span>
+                <span class="mono-sm text-muted">${matchedWeight} / ${totalWeight} weights</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${score}%"></div></div>
+              <span class="mono-sm text-muted">Formula: (Matched weights / Total weights) × 100</span>
+            </article>
+
+            <article class="kpi-card">
+              <span class="label-md text-muted">Academic CGPA (Separate)</span>
+              <div class="flex items-baseline justify-between">
+                <span class="display-lg text-main">${user.cgpa ? Number(user.cgpa).toFixed(2) : '—'}</span>
+                <span class="badge badge-neutral">Independent Indicator</span>
+              </div>
+              <span class="body-sm text-muted">CGPA never alters your weighted skill-match percentage.</span>
+            </article>
+
+            <article class="kpi-card">
+              <span class="label-md text-muted">Missing Required Skills</span>
+              <div class="flex items-baseline justify-between">
+                <span class="display-lg text-warning">${missing.length}</span>
+                <a href="./skill-gap-analysis.html" class="label-md text-secondary">Analyze Gaps →</a>
+              </div>
+              <span class="body-sm text-muted">${missing.length ? missing.map(m => esc(m.name)).join(', ') : 'All required skills matched!'}</span>
+            </article>
+          </section>
+
+          <div class="grid-2 mt-4">
+            <section class="card">
+              <h3 class="headline-md text-main">Matched Skills (${matched.length})</h3>
+              <div class="flex flex-wrap gap-2">
+                ${matched.length
+                  ? matched.map(s => `<span class="badge badge-success">${esc(s.name)} (Weight ${s.weight})</span>`).join('')
+                  : '<span class="body-sm text-muted">No matched skills yet. Mark skills completed in Skill Inventory.</span>'}
+              </div>
+            </section>
+            <section class="card">
+              <h3 class="headline-md text-main">Missing Skills (${missing.length})</h3>
+              <div class="flex flex-wrap gap-2">
+                ${missing.length
+                  ? missing.map(s => `<span class="badge badge-danger">${esc(s.name)} (Weight ${s.weight})</span>`).join('')
+                  : '<span class="badge badge-success">Zero missing skills</span>'}
+              </div>
+              <div class="pt-4">
+                <a href="./recommended-courses.html" class="btn btn-primary btn-sm">Browse Recommended Courses</a>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      sel.addEventListener('change', async () => {
+        await VP.auth.updateCurrentUser({ targetRoleId: sel.value });
+        await render();
+      });
+
+      document.getElementById('cgpa-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const v = Number(cgpaInput.value);
+        if (isNaN(v) || v < 0 || v > 10) {
+          VP.ui.showToast('CGPA must be between 0 and 10.', 'danger');
+          return;
+        }
+        await VP.auth.updateCurrentUser({ cgpa: v });
+        VP.ui.showToast('CGPA updated.', 'success');
+        await render();
+      });
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

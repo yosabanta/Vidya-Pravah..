@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Material Details — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main id="md-root" style="max-width:780px;"></main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Material Details',
+        activeNav: 'materials',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Study Materials', path: 'pages/student/study-materials.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const id = VP.router.getParam('id');
+      const mat = (await VP.campus.getMaterials()).find(m => m.id === id);
+      const root = document.getElementById('md-root');
+
+      if (!mat) {
+        root.innerHTML = `<div class="card">${VP.ui.emptyState('menu_book', 'Material Not Found', 'Select a material from the library.', '<a href="./study-materials.html" class="btn btn-primary btn-sm">Back to Library</a>')}</div>`;
+        return;
+      }
+
+      root.innerHTML = `
+        <article class="card card-lg" style="gap:16px;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="badge badge-secondary">${esc(mat.resourceType)}</span>
+            <span class="mono-sm text-muted">${VP.ui.formatDateTime(mat.createdAt)}</span>
+          </div>
+          <h2 class="headline-lg text-main">${esc(mat.title)}</h2>
+          <p class="body-md text-muted">${esc(mat.subject)} · Published by ${esc(mat.authorName)}</p>
+          <div class="card-muted">${esc(mat.description || 'External academic resource link.')}</div>
+          <div class="card-muted mono-sm text-secondary" style="word-break:break-all;">URL: ${esc(mat.externalUrl)}</div>
+          <div class="flex justify-end gap-3 pt-4 border-top">
+            <a href="./study-materials.html" class="btn btn-secondary">Back to Library</a>
+            <a href="${esc(mat.externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <span>Open External Resource</span>
+              <span class="material-symbols-outlined" style="font-size:18px;">open_in_new</span>
+            </a>
+          </div>
+        </article>
+      `;
+    })();
+  </script>
+</body>
+</html>

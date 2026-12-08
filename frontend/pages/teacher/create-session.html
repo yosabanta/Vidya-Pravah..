@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Attendance Session — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:780px;">
+      <form id="ts-form" class="card card-lg">
+        <h2 class="headline-lg text-main">Create Attendance Session</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="ts-class" class="form-label">Class / Batch *</label>
+            <input id="ts-class" type="text" required placeholder="e.g. CS-304 Sec A" class="input">
+          </div>
+          <div class="form-group">
+            <label for="ts-subj" class="form-label">Subject *</label>
+            <input id="ts-subj" type="text" required placeholder="e.g. Operating Systems" class="input">
+          </div>
+          <div class="form-group">
+            <label for="ts-att-mode" class="form-label">Verification Mode</label>
+            <select id="ts-att-mode" class="select">
+              <option value="BIOMETRIC_AND_QR">Rotating Segno QR + Face &amp; Blink Verification</option>
+              <option value="QR_ONLY">Rotating Segno QR Only (Fallback Mode)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ts-lab-assistant" class="form-label">Assign Lab Assistant (Optional)</label>
+            <input id="ts-lab-assistant" type="text" placeholder="Optional Lab Assistant user ID" class="input font-mono">
+          </div>
+        </div>
+        <label class="card-muted flex items-start gap-3" style="cursor:pointer;">
+          <input id="ts-fallback" type="checkbox" class="checkbox" checked style="margin-top:2px;">
+          <span class="body-sm text-main">Allow QR-only fallback for students who declined optional biometric enrollment (recommended).</span>
+        </label>
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <a href="./dashboard.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Start Attendance &amp; Generate QR</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const teacher = await VP.nav.mountShell({
+        title: 'Create Attendance Session',
+        activeNav: 'create-session',
+        allowedRoles: ['TEACHER', 'LAB_ASSISTANT', 'ADMIN'],
+        breadcrumb: { label: 'Dashboard', path: 'pages/teacher/dashboard.html' }
+      });
+      if (!teacher) return;
+
+      document.getElementById('ts-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await VP.attendance.createSession(teacher, {
+            className: document.getElementById('ts-class').value,
+            subject: document.getElementById('ts-subj').value,
+            attendanceMode: document.getElementById('ts-att-mode').value,
+            assignedTo: document.getElementById('ts-lab-assistant').value.trim() || null,
+            allowQrFallback: document.getElementById('ts-fallback').checked
+          });
+          VP.ui.showToast(`Session ${res.session.id} started.`, 'success');
+          setTimeout(() => VP.router.goTo(`pages/teacher/live-qr.html?id=${encodeURIComponent(res.session.id)}`), 350);
+        } catch (err) {
+          VP.ui.showToast(err.message || 'Could not start session.', 'danger');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

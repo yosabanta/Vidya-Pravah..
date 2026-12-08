@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recommended Courses — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Recommended Courses</h2>
+          <p class="body-md text-muted">Courses filtered by your target role and missing skills. Free options always appear alongside partner listings.</p>
+        </div>
+        <select id="tier-filter" class="select" style="width:auto;" aria-label="Filter courses">
+          <option value="ALL">All Courses (Free &amp; Partner)</option>
+          <option value="FREE">Free Courses Only</option>
+          <option value="PAID">Paid / Partner Listings</option>
+        </select>
+      </div>
+      <div id="courses-grid" class="grid-3"></div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      let user = await VP.nav.mountShell({
+        title: 'Recommended Courses',
+        activeNav: 'placement',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Placement Readiness', path: 'pages/student/placement-readiness.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const skillParam = VP.router.getParam('skill');
+
+      async function render() {
+        user = VP.auth.getCurrentUser();
+        const { role, missing } = await VP.placement.getStudentReadiness(user);
+        const tier = document.getElementById('tier-filter').value;
+        let list = await VP.placement.filterRecommendedCourses(role, missing);
+        if (skillParam) {
+          const filteredBySkill = list.filter(c => (c.associatedSkills || []).some(s => s.toLowerCase() === skillParam.toLowerCase()));
+          if (filteredBySkill.length) list = filteredBySkill;
+        }
+        if (tier !== 'ALL') {
+          list = list.filter(c => c.pricingType === tier);
+        }
+
+        const grid = document.getElementById('courses-grid');
+        if (!list.length) {
+          grid.className = 'card';
+          grid.innerHTML = VP.ui.emptyState('school', 'No Courses in Catalog Yet', 'Admins can add verifiable free and partner courses mapped to career roles and skills in Admin > Courses Catalog.');
+          return;
+        }
+
+        grid.className = 'grid-3';
+        const completedSet = new Set(user.completedCourseIds || []);
+        grid.innerHTML = list.map(c => {
+          const done = completedSet.has(c.id);
+          return `
+            <article class="card" style="justify-content:space-between;">
+              <div class="flex flex-col gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="badge ${c.pricingType === 'FREE' ? 'badge-success' : 'badge-warning'}">${c.pricingType === 'FREE' ? 'Free Course' : 'Paid Course'}</span>
+                  <span class="mono-sm text-secondary">${esc((c.associatedSkills || []).join(', ') || c.targetRoleName || 'General')}</span>
+                </div>
+                ${c.isPartner ? `<div class="badge badge-primary" style="align-self:flex-start;">Recommended by your institute · Partner/Sponsored Listing</div>` : ''}
+                <h3 class="headline-sm text-main">${esc(c.title)}</h3>
+                <p class="body-sm text-muted">Provider: ${esc(c.provider)}${c.hours ? ` · ${c.hours} hrs` : ''}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-4 border-top">
+                <label class="flex items-center gap-2" style="cursor:pointer;">
+                  <input type="checkbox" class="checkbox course-done-cb" data-id="${esc(c.id)}" data-skills="${esc((c.associatedSkills || []).join(','))}" ${done ? 'checked' : ''}>
+                  <span class="label-md ${done ? 'text-success' : 'text-main'}">${done ? 'Completed' : 'Mark Complete'}</span>
+                </label>
+                <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" class="label-md text-secondary">Open Course →</a>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.course-done-cb').forEach(cb => {
+          cb.addEventListener('change', async function () {
+            const u = VP.auth.getCurrentUser();
+            const set = new Set(u.completedCourseIds || []);
+            const skillsSet = new Set(u.skills || []);
+            if (this.checked) {
+              set.add(this.dataset.id);
+              this.dataset.skills.split(',').map(s => s.trim()).filter(Boolean).forEach(s => skillsSet.add(s));
+              VP.ui.showToast('Course marked complete & linked skills updated.', 'success');
+            } else {
+              set.delete(this.dataset.id);
+            }
+            await VP.auth.updateCurrentUser({ completedCourseIds: Array.from(set), skills: Array.from(skillsSet) });
+            await render();
+          });
+        });
+      }
+
+      document.getElementById('tier-filter').addEventListener('change', () => { render(); });
+      await render();
+    })();
+  </script>
+</body>
+</html>

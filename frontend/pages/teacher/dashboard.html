@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Attendance &amp; Portal Dashboard — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Teacher Attendance &amp; Course Portal</h2>
+          <p class="body-md text-muted">Create attendance sessions, display rotating QR tokens, export CSVs, and publish notices or study material links.</p>
+        </div>
+        <a href="./create-session.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span>
+          <span>Start Attendance Session</span>
+        </a>
+      </div>
+
+      <section class="grid-kpis">
+        <article class="kpi-card"><span class="label-md text-muted">Active Sessions</span><div id="t-act" class="kpi-value text-success">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Total Sessions</span><div id="t-tot" class="kpi-value text-main">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Published Notices</span><div id="t-not" class="kpi-value text-secondary">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Study Materials</span><div id="t-mat" class="kpi-value text-primary">0</div></article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <h3 class="headline-md text-main">Recent Attendance Sessions</h3>
+          <a href="./final-report.html" class="label-md text-secondary">Final Reports &amp; CSV →</a>
+        </div>
+        <div id="t-sess-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const teacher = await VP.nav.mountShell({
+        title: 'Teacher Dashboard',
+        activeNav: 'dashboard',
+        allowedRoles: ['TEACHER']
+      });
+      if (!teacher) return;
+      const esc = VP.ui.escapeHtml;
+      const sessions = await VP.attendance.getSessions();
+      const records = await VP.attendance.getRecords();
+
+      document.getElementById('t-act').textContent = sessions.filter(s => s.status === 'ACTIVE').length;
+      document.getElementById('t-tot').textContent = sessions.length;
+      document.getElementById('t-not').textContent = (await VP.campus.getNotices()).length;
+      document.getElementById('t-mat').textContent = (await VP.campus.getMaterials()).length;
+
+      const wrap = document.getElementById('t-sess-wrap');
+      wrap.innerHTML = sessions.length
+        ? `<table class="data-table"><thead><tr><th>Session ID</th><th>Subject &amp; Class</th><th>Presence Mode</th><th>Check-Ins</th><th>Status</th><th class="text-right">Action</th></tr></thead><tbody>
+            ${sessions.map(s => {
+              const cnt = records.filter(r => r.sessionId === s.id).length;
+              return `<tr>
+                <td class="mono-sm text-secondary">${esc(s.id)}</td>
+                <td><div class="label-md text-main">${esc(s.subject)}</div><div class="body-sm text-muted">${esc(s.className)}</div></td>
+                <td class="mono-sm text-muted">${s.presenceMode === 'MODE_A_WIFI' ? 'Mode A: Wi-Fi IP' : 'Mode B: Dynamic QR'}</td>
+                <td class="mono-sm text-main">${cnt}</td>
+                <td>${VP.ui.statusBadge(s.status)}</td>
+                <td class="text-right">
+                  ${s.status === 'ACTIVE'
+                    ? `<a href="./live-qr.html?id=${encodeURIComponent(s.id)}" class="btn btn-primary btn-sm">Live QR</a>`
+                    : `<a href="./final-report.html?id=${encodeURIComponent(s.id)}" class="btn btn-secondary btn-sm">Report</a>`}
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody></table>`
+        : VP.ui.emptyState('sensors', 'No attendance sessions yet', 'Create an attendance session to generate a rotating QR token.', '<a href="./create-session.html" class="btn btn-primary btn-sm">Create Attendance Session</a>');
+    })();
+  </script>
+</body>
+</html>

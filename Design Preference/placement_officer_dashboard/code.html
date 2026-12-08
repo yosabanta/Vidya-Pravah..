@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Officer Dashboard — VidyaPravah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#07070F',
+        'on-background': '#F5F3FF',
+        'surface': '#11111F',
+        'on-surface': '#F5F3FF',
+        'surface-elevated': '#18182D',
+        'on-surface-elevated': '#F5F3FF',
+        'surface-muted': '#0C0C18',
+        'on-surface-muted': '#9CA3C7',
+        'border': '#2A2A4A',
+        'outline': '#2A2A4A',
+        'text-muted': '#9CA3C7',
+        'primary': '#FF2E97',
+        'on-primary': '#07070F',
+        'primary-container': '#3B0D27',
+        'on-primary-container': '#FFD6E8',
+        'secondary': '#00E5FF',
+        'on-secondary': '#07070F',
+        'secondary-container': '#08303B',
+        'on-secondary-container': '#CCF9FF',
+        'success': '#39FF14',
+        'on-success': '#07070F',
+        'success-container': '#0E3308',
+        'on-success-container': '#D4FFCC',
+        'warning': '#FFE600',
+        'on-warning': '#07070F',
+        'warning-container': '#332E05',
+        'on-warning-container': '#FFF9CC',
+        'danger': '#E11D48',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#3B0816',
+        'on-danger-container': '#FFD6E0',
+        'glow-accent': '#B026FF',
+        'on-glow-accent': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;overflow:hidden;white-space:nowrap;vertical-align:middle;}</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex sticky top-0 min-h-[1024px] w-[260px] shrink-0 bg-surface border-r border-border flex-col p-4 gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center gap-3 px-2 pt-1"><div class="w-9 h-9 rounded bg-primary-container border border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-primary">hub</span></div><div><div class="font-headline text-headline-sm text-on-surface">VidyaPravah</div><div class="font-label text-label-sm text-on-surface-muted">Placement Cell</div></div></div>
+      <nav class="flex flex-col gap-1">
+        <a href="#po-dash" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container/70 border border-primary/50 text-on-surface"><span class="material-symbols-outlined text-[20px] text-primary">dashboard</span><span class="font-label text-label-lg">Placement Overview</span></a>
+        <a href="../student-readiness-analysis/StudentReadinessAnalysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-label text-label-md">Student Readiness</span></a>
+        <a href="../job-role-skills-mgmt/JobRoleRequiredSkills.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">work</span><span class="font-label text-label-md">Job Roles &amp; Skills</span></a>
+      </nav>
+    </aside>
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-4 sm:px-6 flex items-center justify-between"><h1 class="font-headline text-headline-md text-on-surface">Placement Officer Dashboard</h1><span class="font-body text-body-sm text-on-surface-muted">Illustrative cohort metrics</span></header>
+      <main class="flex-1 w-full max-w-[1440px] mx-auto p-4 sm:p-6 flex flex-col gap-6">
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <article class="bg-surface border border-border rounded-md p-5"><span class="font-label text-label-md text-on-surface-muted">Avg Cohort Readiness</span><div class="mt-2 font-headline text-headline-lg text-secondary">72.4%</div></article>
+          <article class="bg-surface border border-border rounded-md p-5"><span class="font-label text-label-md text-on-surface-muted">Job-Ready (&gt;75%)</span><div class="mt-2 font-headline text-headline-lg text-success">184</div></article>
+          <article class="bg-surface border border-border rounded-md p-5"><span class="font-label text-label-md text-on-surface-muted">Needs Support (&lt;50%)</span><div class="mt-2 font-headline text-headline-lg text-on-danger-container">38</div></article>
+          <article class="bg-surface border border-border rounded-md p-5"><span class="font-label text-label-md text-on-surface-muted">Top Missing Skill</span><div class="mt-2 font-headline text-headline-md text-warning">Docker &amp; System Design</div></article>
+        </section>
+        <section class="bg-surface border border-border rounded-md overflow-x-auto">
+          <header class="px-5 py-4 border-b border-border flex items-center justify-between"><h2 class="font-headline text-headline-md text-on-surface">Students Requiring Support</h2><a href="../student-readiness-analysis/StudentReadinessAnalysis.html" class="font-label text-label-md text-secondary hover:underline">Full Cohort Table →</a></header>
+          <table class="w-full text-left border-collapse">
+            <thead><tr class="border-b border-border bg-surface-muted"><th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Student</th><th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Target Role</th><th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Skill Match</th><th class="px-4 py-3 font-label text-label-md text-on-surface-muted">CGPA</th><th class="px-4 py-3 font-label text-label-md text-on-surface-muted text-right">Profile</th></tr></thead>
+            <tbody class="divide-y divide-border">
+              <tr><td class="px-4 py-3 text-body-md text-on-surface">Sample Student A (22CS019)</td><td class="px-4 py-3 text-body-sm text-on-surface-muted">Backend Engineer</td><td class="px-4 py-3 font-mono text-mono-sm text-on-danger-container">42%</td><td class="px-4 py-3 font-mono text-mono-sm text-on-surface">7.80</td><td class="px-4 py-3 text-right"><a href="../individual-placement-profile/IndividualStudentPlacementProfile.html" class="font-label text-label-sm text-secondary hover:underline">Inspect</a></td></tr>
+              <tr><td class="px-4 py-3 text-body-md text-on-surface">Sample Student B (22CS044)</td><td class="px-4 py-3 text-body-sm text-on-surface-muted">Data Analyst</td><td class="px-4 py-3 font-mono text-mono-sm text-warning">58%</td><td class="px-4 py-3 font-mono text-mono-sm text-on-surface">8.10</td><td class="px-4 py-3 text-right"><a href="../individual-placement-profile/IndividualStudentPlacementProfile.html" class="font-label text-label-sm text-secondary hover:underline">Inspect</a></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

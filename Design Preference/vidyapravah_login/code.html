@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — VidyaPravah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#07070F',
+        'on-background': '#F5F3FF',
+        'surface': '#11111F',
+        'on-surface': '#F5F3FF',
+        'surface-elevated': '#18182D',
+        'on-surface-elevated': '#F5F3FF',
+        'surface-muted': '#0C0C18',
+        'on-surface-muted': '#9CA3C7',
+        'border': '#2A2A4A',
+        'outline': '#2A2A4A',
+        'text-muted': '#9CA3C7',
+        'primary': '#FF2E97',
+        'on-primary': '#07070F',
+        'primary-container': '#3B0D27',
+        'on-primary-container': '#FFD6E8',
+        'secondary': '#00E5FF',
+        'on-secondary': '#07070F',
+        'secondary-container': '#08303B',
+        'on-secondary-container': '#CCF9FF',
+        'success': '#39FF14',
+        'on-success': '#07070F',
+        'success-container': '#0E3308',
+        'on-success-container': '#D4FFCC',
+        'warning': '#FFE600',
+        'on-warning': '#07070F',
+        'warning-container': '#332E05',
+        'on-warning-container': '#FFF9CC',
+        'danger': '#E11D48',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#3B0816',
+        'on-danger-container': '#FFD6E0',
+        'glow-accent': '#B026FF',
+        'on-glow-accent': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col justify-between px-4 py-8 sm:px-6 lg:px-8" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Brand Bar -->
+    <header class="w-full max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded bg-primary-container border border-primary/40 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">hub</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tracking-tight">VidyaPravah</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Campus Ecosystem</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-border text-on-surface-muted">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Campus Portal v2.4</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Auth Container -->
+    <main class="w-full max-w-[440px] mx-auto my-auto py-8">
+      <div class="bg-surface border border-border rounded-lg p-6 sm:p-8 flex flex-col gap-6">
+
+        <!-- Auth Header -->
+        <div class="flex flex-col gap-2">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+            Sign in to VidyaPravah
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
+            One Campus. Every Workflow. One Connected Ecosystem.
+          </p>
+        </div>
+
+        <!-- Role Selector Tabs (Student / Staff & Faculty) -->
+        <div role="tablist" aria-label="Account type" class="grid grid-cols-2 gap-1 p-1 rounded bg-background border border-border">
+          <button type="button" role="tab" aria-selected="true" id="tab-student" onclick="setAuthMode(&#39;student&#39;)" class="py-2 px-3 rounded-sm font-label text-label-md bg-surface-elevated text-on-surface border border-primary/50 shadow-[0_0_12px_rgba(255,46,151,0.18)] transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Student</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" id="tab-staff" onclick="setAuthMode(&#39;staff&#39;)" class="py-2 px-3 rounded-sm font-label text-label-md text-on-surface-muted hover:text-on-surface border border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Staff &amp; Faculty</span>
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="flex flex-col gap-5" onsubmit="handleLogin(event)">
+
+          <!-- Identifier Input -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span id="identifier-label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+              Roll number / Registration number / Email
+            </span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3.5 pointer-events-none" aria-hidden="true">badge</span>
+              <input id="identifier-input" type="text" required placeholder="e.g. 22CS0418 or name@vidyapravah.edu" class="w-full pl-10 pr-3.5 py-2.5 rounded bg-background border border-border text-on-surface placeholder-on-surface-muted font-body text-body-md focus:outline-none focus:border-glow-accent focus:ring-2 focus:ring-glow-accent/40 transition-colors duration-state-change">
+            </div>
+          </label>
+
+          <!-- Password Input -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="password-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+                Password
+              </label>
+              <a href="#forgot-password" data-design-text-token="label-md" class="font-label text-label-md text-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-accent rounded-sm">
+                Forgot password?
+              </a>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3.5 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="password-input" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full pl-10 pr-11 py-2.5 rounded bg-background border border-border text-on-surface placeholder-on-surface-muted font-body text-body-md focus:outline-none focus:border-glow-accent focus:ring-2 focus:ring-glow-accent/40 transition-colors duration-state-change">
+              <button type="button" onclick="togglePassword()" aria-label="Toggle password visibility" class="absolute right-2.5 p-1.5 rounded text-on-surface-muted hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-accent">
+                <span id="password-eye" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember Me -->
+          <div class="flex items-center justify-between gap-4">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" class="w-4 h-4 rounded-sm bg-background border-border text-primary focus:ring-glow-accent focus:ring-offset-background">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Remember me on this device</span>
+            </label>
+          </div>
+
+          <!-- Primary Login Button -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-[0_0_18px_rgba(255,46,151,0.28)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign In</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+
+          <!-- Prototype Notice Banner -->
+          <div id="login-feedback" class="hidden p-3 rounded bg-secondary-container border border-secondary/30 text-on-secondary-container flex items-center gap-2.5" role="status">
+            <span class="material-symbols-outlined text-[18px] text-secondary shrink-0" aria-hidden="true">info</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Prototype view: credentials are not transmitted to a live backend.</span>
+          </div>
+        </form>
+
+        <!-- Registration Links -->
+        <div class="pt-5 border-t border-border flex flex-col gap-3">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-center">
+            New to VidyaPravah? Register an institutional account:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a href="#student-register" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-elevated border border-border text-on-surface font-label text-label-md hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">school</span>
+              <span data-design-text-token="label-md">Student Registration</span>
+            </a>
+            <a href="#staff-register" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-elevated border border-border text-on-surface font-label text-label-md hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-md">Staff Registration</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-on-surface-muted pt-4">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-balance text-center sm:text-left">
+        VidyaPravah Enterprise Campus Platform · Midnight Current UI
+      </p>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm">
+        Role-based access enforced for 8 institutional roles
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    function setAuthMode(mode) {
+      const studentTab = document.getElementById('tab-student');
+      const staffTab = document.getElementById('tab-staff');
+      const label = document.getElementById('identifier-label');
+      const input = document.getElementById('identifier-input');
+
+      const activeClasses = ['bg-surface-elevated', 'text-on-surface', 'border-primary/50', 'shadow-[0_0_12px_rgba(255,46,151,0.18)]'];
+      const inactiveClasses = ['text-on-surface-muted', 'border-transparent'];
+
+      if (mode === 'student') {
+        studentTab.setAttribute('aria-selected', 'true');
+        staffTab.setAttribute('aria-selected', 'false');
+        studentTab.classList.add(...activeClasses);
+        studentTab.classList.remove(...inactiveClasses);
+        staffTab.classList.remove(...activeClasses);
+        staffTab.classList.add(...inactiveClasses);
+        label.textContent = 'Roll number / Registration number / Email';
+        input.placeholder = 'e.g. 22CS0418 or name@vidyapravah.edu';
+      } else {
+        staffTab.setAttribute('aria-selected', 'true');
+        studentTab.setAttribute('aria-selected', 'false');
+        staffTab.classList.add(...activeClasses);
+        staffTab.classList.remove(...inactiveClasses);
+        studentTab.classList.remove(...activeClasses);
+        studentTab.classList.add(...inactiveClasses);
+        label.textContent = 'Employee ID / Institutional Email';
+        input.placeholder = 'e.g. FAC-1042 or faculty@vidyapravah.edu';
+      }
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('password-input');
+      const eye = document.getElementById('password-eye');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eye.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        eye.textContent = 'visibility';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('login-feedback');
+      feedback.classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

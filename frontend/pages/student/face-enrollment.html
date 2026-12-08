@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Capture &amp; Enrollment — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:720px;">
+      <section class="card card-lg items-center text-center" style="gap:18px;">
+        <div class="flex items-center justify-between w-full flex-wrap gap-2">
+          <h2 id="enroll-title" class="headline-md text-main">Face Capture &amp; Enrollment</h2>
+          <span id="enroll-badge" class="badge badge-secondary">Consent Verified</span>
+        </div>
+
+        <div id="enroll-alert" class="alert alert-danger w-full hidden"></div>
+
+        <div class="camera-stage" id="enroll-stage">
+          <video id="enroll-video" autoplay muted playsinline class="hidden"></video>
+          <div id="enroll-placeholder" class="flex flex-col items-center gap-2" style="padding:20px;">
+            <span class="material-symbols-outlined text-secondary" style="font-size:52px;">face_retouching_natural</span>
+            <span id="enroll-cam-msg" class="body-sm text-muted">Click "Start Camera" to load face-api.js models and capture 3 clear single-face samples.</span>
+          </div>
+        </div>
+
+        <div id="enroll-progress-wrap" class="w-full flex flex-col gap-2" style="text-align:left;">
+          <div class="flex justify-between label-sm">
+            <span class="text-muted">Captured Single-Face Samples (0 / 3)</span>
+            <span id="enroll-pct" class="mono-sm text-secondary">0 / 3</span>
+          </div>
+          <div class="progress-track"><div id="enroll-bar" class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <p class="body-sm text-muted">Capture 3 samples (e.g. front gaze, slight left, slight right). Exactly one face must be clearly visible. Raw images remain strictly in browser memory.</p>
+
+        <div class="flex flex-wrap gap-3 w-full justify-between">
+          <a href="./face-enrollment-consent.html" class="btn btn-secondary">Back</a>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="start-cam-btn" class="btn btn-secondary">Start Camera</button>
+            <button type="button" id="capture-sample-btn" disabled class="btn btn-primary">Capture Sample (1 / 3)</button>
+            <button type="button" id="submit-enroll-btn" disabled class="btn btn-success hidden">Save Encrypted Enrollment</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/biometric.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Face Capture & Enrollment',
+        activeNav: 'attendance',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Consent & Privacy', path: 'pages/student/face-enrollment-consent.html' }
+      });
+      if (!user) return;
+
+      const bioStatus = await VP.attendance.getBiometricStatus();
+      if (!bioStatus.consent_given) {
+        VP.router.goTo('pages/student/face-enrollment-consent.html');
+        return;
+      }
+
+      const isReenroll = VP.router.getParam('mode') === 'reenroll' || bioStatus.enrollment_status === 'Enrolled';
+      if (isReenroll) {
+        document.getElementById('enroll-title').textContent = 'Face Re-Enrollment';
+        document.getElementById('enroll-badge').textContent = 'Re-Enrollment Mode';
+      }
+
+      const REQUIRED_SAMPLES = 3;
+      // Stored strictly in transient memory for this page lifecycle (never localStorage/sessionStorage)
+      const capturedSamples = [];
+      let stream = null;
+
+      const video = document.getElementById('enroll-video');
+      const placeholder = document.getElementById('enroll-placeholder');
+      const camMsg = document.getElementById('enroll-cam-msg');
+      const alertBox = document.getElementById('enroll-alert');
+      const startBtn = document.getElementById('start-cam-btn');
+      const capBtn = document.getElementById('capture-sample-btn');
+      const submitBtn = document.getElementById('submit-enroll-btn');
+      const bar = document.getElementById('enroll-bar');
+      const pct = document.getElementById('enroll-pct');
+
+      function showError(msg) {
+        alertBox.textContent = msg;
+        alertBox.classList.remove('hidden');
+      }
+
+      function clearError() {
+        alertBox.classList.add('hidden');
+      }
+
+      startBtn.addEventListener('click', async () => {
+        clearError();
+        startBtn.disabled = true;
+        camMsg.textContent = 'Loading face-api.js models and requesting camera access...';
+        try {
+          await VP.biometric.ensureModelsLoaded();
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Browser camera API is unavailable (requires HTTPS or localhost).');
+          }
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
+          });
+          video.srcObject = stream;
+          video.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          capBtn.disabled = false;
+        } catch (err) {
+          startBtn.disabled = false;
+          camMsg.textContent = err.message || 'Camera access denied or face-api models unavailable.';
+          showError(camMsg.textContent);
+        }
+      });
+
+      capBtn.addEventListener('click', async () => {
+        clearError();
+        capBtn.disabled = true;
+        try {
+          const analysis = await VP.biometric.analyzeVideoFrame(video);
+          if (!analysis.ok) {
+            showError(analysis.reason);
+            capBtn.disabled = false;
+            return;
+          }
+          capturedSamples.push(analysis.descriptor);
+          const count = capturedSamples.length;
+          bar.style.width = `${Math.round((count / REQUIRED_SAMPLES) * 100)}%`;
+          pct.textContent = `${count} / ${REQUIRED_SAMPLES} (score ${analysis.score})`;
+
+          if (count < REQUIRED_SAMPLES) {
+            capBtn.textContent = `Capture Sample (${count + 1} / ${REQUIRED_SAMPLES})`;
+            capBtn.disabled = false;
+            VP.ui.showToast(`Sample ${count} captured cleanly. Adjust head angle slightly for next capture.`, 'info');
+          } else {
+            capBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            submitBtn.disabled = false;
+            VP.ui.showToast('All 3 face samples captured. Save encrypted enrollment below.', 'success');
+          }
+        } catch (err) {
+          showError(err.message || 'Failed to extract face sample.');
+          capBtn.disabled = false;
+        }
+      });
+
+      submitBtn.addEventListener('click', async () => {
+        clearError();
+        submitBtn.disabled = true;
+        try {
+          await VP.attendance.enrollBiometric(capturedSamples, isReenroll);
+          if (stream) stream.getTracks().forEach(t => t.stop());
+          VP.ui.showToast('Encrypted biometric template stored securely in MongoDB Atlas.', 'success');
+          setTimeout(() => VP.router.goTo('pages/student/attendance-history.html'), 600);
+        } catch (err) {
+          showError(err.message || 'Enrollment submission failed.');
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

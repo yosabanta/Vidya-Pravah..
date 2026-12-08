@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blink Liveness &amp; Face Verification — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:720px;">
+      <section class="card card-lg items-center text-center" style="gap:18px;">
+        <div class="flex items-center justify-between w-full flex-wrap gap-2">
+          <h2 class="headline-md text-main">Blink Liveness &amp; Face Verification</h2>
+          <span id="sess-badge" class="badge badge-secondary">Session</span>
+        </div>
+
+        <div id="live-alert" class="alert alert-danger w-full hidden"></div>
+
+        <div class="camera-stage" style="border-color:rgba(255,46,151,0.6);">
+          <video id="live-video" autoplay muted playsinline class="hidden"></video>
+          <div id="live-placeholder" class="flex flex-col items-center gap-2" style="padding:20px;">
+            <span class="material-symbols-outlined text-primary" style="font-size:52px;">visibility</span>
+            <span id="live-cam-msg" class="body-sm text-muted">Click "Start Verification" to load your blink challenge and front camera.</span>
+          </div>
+        </div>
+
+        <div class="card-muted w-full flex flex-col gap-2" style="text-align:left;">
+          <div class="flex justify-between items-center">
+            <span class="label-sm text-main">Server Liveness Challenge</span>
+            <span id="challenge-timer" class="mono-sm text-secondary">Not started</span>
+          </div>
+          <div id="ear-status" class="mono-sm text-muted">Keep face centered, eyes open, blink naturally once, and reopen.</div>
+          <div class="body-sm text-muted">Limitation disclosure: Landmark blink detection is a basic liveness signal only and does not defeat video replay or hardware spoofing.</div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-3 w-full pt-4 border-top">
+          <a href="./attendance-qr-scanner.html" class="btn btn-secondary">Back</a>
+          <button type="button" id="start-verify-btn" class="btn btn-primary">Start Camera &amp; Blink Challenge</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/biometric.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Blink Liveness & Face Verification',
+        activeNav: 'attendance',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+
+      const pending = VP.storage.readObj('pending_checkin', null);
+      if (!pending || !pending.sessionId || !pending.token) {
+        VP.router.goTo('pages/student/attendance-qr-scanner.html');
+        return;
+      }
+
+      const sess = (await VP.attendance.getSessions()).find(s => s.id === pending.sessionId);
+      if (!sess) {
+        VP.router.goTo('pages/student/attendance-qr-scanner.html');
+        return;
+      }
+
+      document.getElementById('sess-badge').textContent = `${sess.subject} · ${sess.className}`;
+
+      const alertBox = document.getElementById('live-alert');
+      const startBtn = document.getElementById('start-verify-btn');
+      const timerEl = document.getElementById('challenge-timer');
+      const earEl = document.getElementById('ear-status');
+      const video = document.getElementById('live-video');
+
+      let stream = null;
+      let isDone = false;
+
+      function failWithFallbackNotice(message) {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        alertBox.textContent = `${message} If camera or lighting prevents verification, ask your Teacher or Lab Assistant for authorized manual marking.`;
+        alertBox.classList.remove('hidden');
+        startBtn.disabled = false;
+        startBtn.textContent = 'Retry Verification';
+      }
+
+      startBtn.addEventListener('click', async () => {
+        alertBox.classList.add('hidden');
+        startBtn.disabled = true;
+        isDone = false;
+
+        try {
+          await VP.biometric.ensureModelsLoaded();
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Browser camera API unavailable.');
+          }
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
+          });
+          video.srcObject = stream;
+          video.classList.remove('hidden');
+          document.getElementById('live-placeholder').classList.add('hidden');
+
+          const challenge = await VP.attendance.createLivenessChallenge();
+          const earThreshold = Number(challenge.ear_threshold || 0.23);
+          const expiresMs = new Date(challenge.expires_at).getTime();
+
+          const earSamples = [];
+          let blinkState = 0; // 0: waiting open, 1: saw open, 2: saw blink closed, 3: reopened!
+          let latestDescriptor = null;
+
+          const loop = async () => {
+            if (isDone) return;
+            const remaining = Math.max(0, Math.ceil((expiresMs - Date.now()) / 1000));
+            timerEl.textContent = `${remaining}s left`;
+            if (remaining <= 0) {
+              isDone = true;
+              failWithFallbackNotice('Liveness challenge timed out before blink completion.');
+              return;
+            }
+
+            const analysis = await VP.biometric.analyzeVideoFrame(video);
+            if (!analysis.ok) {
+              earEl.textContent = analysis.reason;
+              setTimeout(loop, 180);
+              return;
+            }
+
+            const ear = analysis.ear;
+            earSamples.push(ear);
+            if (earSamples.length > 80) earSamples.shift();
+            latestDescriptor = analysis.descriptor;
+
+            if (blinkState === 0 && ear > earThreshold) {
+              blinkState = 1;
+              earEl.textContent = `Face locked (EAR ${ear}). Now BLINK once clearly...`;
+            } else if (blinkState === 1 && ear <= earThreshold) {
+              blinkState = 2;
+              earEl.textContent = `Blink closed detected (EAR ${ear}). Reopen eyes...`;
+            } else if (blinkState === 2 && ear > earThreshold) {
+              blinkState = 3;
+              isDone = true;
+              earEl.textContent = 'Blink complete! Verifying liveness & encrypted face template...';
+
+              if (stream) stream.getTracks().forEach(t => t.stop());
+
+              await VP.attendance.verifyLiveness(challenge.challenge_id, earSamples);
+              const faceRes = await VP.attendance.verifyBiometricFace(challenge.challenge_id, latestDescriptor);
+              if (!faceRes.verified || !faceRes.verification_receipt_id) {
+                VP.storage.writeObj('last_checkin_result', {
+                  ok: false,
+                  status: 'FACE_MISMATCH',
+                  reason: faceRes.message
+                });
+                VP.router.goTo('pages/student/attendance-result.html');
+                return;
+              }
+
+              const checkInRes = await VP.attendance.submitCheckIn(user, {
+                sessionId: sess.id,
+                token: pending.token,
+                verificationReceiptId: faceRes.verification_receipt_id
+              });
+              VP.storage.writeObj('last_checkin_result', checkInRes);
+              VP.router.goTo('pages/student/attendance-result.html');
+              return;
+            }
+            setTimeout(loop, 150);
+          };
+
+          setTimeout(loop, 250);
+        } catch (err) {
+          isDone = true;
+          failWithFallbackNotice(err.message || 'Biometric verification failed.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

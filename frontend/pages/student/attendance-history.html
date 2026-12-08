@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance History — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Attendance History</h2>
+          <p class="body-md text-muted">Manage encrypted biometric enrollment and view your verified attendance check-ins.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="./face-enrollment-consent.html" class="btn btn-secondary btn-sm">Face Enrollment &amp; Consent</a>
+          <a href="./face-data-deletion.html" class="btn btn-ghost btn-sm">Manage / Delete Face Data</a>
+          <a href="./attendance-qr-scanner.html" class="btn btn-primary btn-sm">Mark Attendance</a>
+        </div>
+      </div>
+
+      <section class="grid-3">
+        <article class="kpi-card"><span class="label-md text-muted">Sessions Attended</span><div id="att-cnt" class="kpi-value text-success">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Biometric Consent</span><div id="att-con" class="mt-1">—</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Enrollment Status</span><div id="att-desc" class="mt-1">—</div></article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-toolbar"><h3 class="headline-md text-main">Check-In Records</h3></div>
+        <div id="att-hist-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Attendance History',
+        activeNav: 'attendance',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const [recs, bioStatus] = await Promise.all([
+        VP.attendance.getRecords(),
+        VP.attendance.getBiometricStatus()
+      ]);
+
+      document.getElementById('att-cnt').textContent = String(recs.length);
+      document.getElementById('att-con').innerHTML = bioStatus.consent_given
+        ? '<span class="badge badge-success">Granted (' + esc(bioStatus.consent_version || 'v1.0') + ')</span>'
+        : '<span class="badge badge-warning">Withdrawn / Not Given</span>';
+      document.getElementById('att-desc').innerHTML = VP.ui.statusBadge(bioStatus.enrollment_status);
+
+      const wrap = document.getElementById('att-hist-wrap');
+      wrap.innerHTML = recs.length
+        ? `<table class="data-table"><thead><tr><th>Subject</th><th>Class</th><th>Check-In Time</th><th>Method</th><th>Status</th></tr></thead><tbody>
+            ${recs.map(r => `<tr>
+              <td class="text-main">${esc(r.subject)}</td>
+              <td class="body-sm text-muted">${esc(r.className)}</td>
+              <td class="mono-sm text-muted">${VP.ui.formatDateTime(r.checkedInAt)}</td>
+              <td class="mono-sm text-secondary">${esc(r.verificationMethod)}</td>
+              <td>${VP.ui.statusBadge(r.status)}</td>
+            </tr>`).join('')}
+          </tbody></table>`
+        : VP.ui.emptyState('face', 'No attendance records yet', 'Scan an active Teacher session QR code to mark attendance.', '<a href="./attendance-qr-scanner.html" class="btn btn-primary btn-sm">Scan Attendance QR</a>');
+    })();
+  </script>
+</body>
+</html>

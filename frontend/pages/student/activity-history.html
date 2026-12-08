@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity History — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div>
+        <h2 class="headline-lg text-main">Student Activity History</h2>
+        <p class="body-md text-muted">Chronological record of actions performed in this prototype session.</p>
+      </div>
+      <section class="table-card">
+        <div id="act-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Activity History',
+        activeNav: 'activity',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+      const acts = await VP.api.get('/dashboards/activity');
+      const wrap = document.getElementById('act-wrap');
+      wrap.innerHTML = acts.length
+        ? `<table class="data-table"><thead><tr><th>Timestamp</th><th>Action</th><th>Details</th></tr></thead><tbody>
+            ${acts.map(a => `<tr><td class="mono-sm text-muted">${VP.ui.formatDateTime(a.timestamp || a.createdAt)}</td><td class="label-md text-main">${esc(a.action)}</td><td class="body-sm text-muted">${esc(a.summary || a.detail || '')}</td></tr>`).join('')}
+          </tbody></table>`
+        : VP.ui.emptyState('history', 'No activity logged yet', 'Actions across complaints, gate passes, placement, and attendance will appear here.');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Assistance Request — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:720px;">
+      <form id="haf-form" class="card card-lg" novalidate>
+        <span class="badge badge-warning" style="align-self:flex-start;">Prototype Mock OTP — No Real SMS</span>
+        <h2 class="headline-lg text-main">Create Help-a-Friend Request</h2>
+
+        <div class="form-group">
+          <label for="hf-roll" class="form-label">Friend's Roll Number *</label>
+          <input id="hf-roll" type="text" required placeholder="Enter peer roll number" class="input font-mono">
+        </div>
+
+        <div class="form-group">
+          <label for="hf-cat" class="form-label">Assistance Category *</label>
+          <select id="hf-cat" class="select">
+            <option value="Medical / Mess Meal Pickup">Medical / Mess Meal Pickup</option>
+            <option value="Library / Academic Return">Library / Academic Return</option>
+            <option value="Hostel Parcel Collection">Hostel Parcel Collection</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="hf-details" class="form-label">Request Details *</label>
+          <textarea id="hf-details" rows="4" required placeholder="Describe the authorized peer assistance request..." class="textarea"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <a href="./help-a-friend.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Generate Mock OTP &amp; Continue</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Create Assistance Request',
+        activeNav: 'help-a-friend',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Help-a-Friend', path: 'pages/student/help-a-friend.html' }
+      });
+      if (!user) return;
+
+      document.getElementById('haf-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const roll = document.getElementById('hf-roll').value.trim();
+        const details = document.getElementById('hf-details').value.trim();
+        if (!roll || !details) {
+          VP.ui.showToast('Please enter friend roll number and details.', 'danger');
+          return;
+        }
+        const req = await VP.campus.createHelpRequest(user, {
+          friendRoll: roll,
+          category: document.getElementById('hf-cat').value,
+          details
+        });
+        VP.ui.showToast(`Prototype mock OTP generated for ${req.id}.`, 'info');
+        setTimeout(() => VP.router.goTo(`pages/student/help-otp.html?id=${encodeURIComponent(req.id)}`), 350);
+      });
+    })();
+  </script>
+</body>
+</html>

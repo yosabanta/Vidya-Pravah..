@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add / Edit Skill — VidyaPravah Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:760px;">
+      <form id="sk-form" class="card card-lg">
+        <h2 id="sk-heading" class="headline-lg text-main">Add / Edit Skill</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="sk-name" class="form-label">Skill Name *</label>
+            <input id="sk-name" type="text" required placeholder="e.g. System Design" class="input">
+          </div>
+          <div class="form-group">
+            <label for="sk-domain" class="form-label">Domain *</label>
+            <select id="sk-domain" class="select">
+              <option value="Architecture">Architecture</option>
+              <option value="Core CS">Core CS</option>
+              <option value="Backend & APIs">Backend &amp; APIs</option>
+              <option value="DevOps & Cloud">DevOps &amp; Cloud</option>
+              <option value="Data & AI">Data &amp; AI</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="sk-bench" class="form-label">Benchmark Proficiency (1–5)</label>
+          <input id="sk-bench" type="number" min="1" max="5" value="4" class="input font-mono" style="max-width:140px;">
+        </div>
+        <div class="form-group">
+          <label for="sk-why" class="form-label">Why It Matters (shown in student skill-gap analysis)</label>
+          <textarea id="sk-why" rows="3" placeholder="Short explanation of why this skill matters for industry roles..." class="textarea"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-top">
+          <a href="./skills.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Skill</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      const admin = await VP.nav.mountShell({
+        title: 'Add / Edit Skill',
+        activeNav: 'skills',
+        allowedRoles: ['ADMIN'],
+        breadcrumb: { label: 'Skills', path: 'pages/admin/skills.html' }
+      });
+      if (!admin) return;
+      const editId = VP.router.getParam('id');
+      const existing = editId ? (await VP.placement.getSkills()).find(s => s.id === editId) : null;
+      if (existing) {
+        document.getElementById('sk-heading').textContent = `Edit Skill · ${existing.name}`;
+        document.getElementById('sk-name').value = existing.name;
+        document.getElementById('sk-domain').value = existing.domain;
+        document.getElementById('sk-bench').value = existing.benchmarkLevel;
+        document.getElementById('sk-why').value = existing.whyItMatters || '';
+      }
+
+      document.getElementById('sk-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await VP.placement.upsertSkill({
+          id: existing ? existing.id : null,
+          name: document.getElementById('sk-name').value,
+          domain: document.getElementById('sk-domain').value,
+          benchmarkLevel: document.getElementById('sk-bench').value,
+          whyItMatters: document.getElementById('sk-why').value
+        });
+        VP.ui.showToast('Skill saved.', 'success');
+        setTimeout(() => VP.router.goTo('pages/admin/skills.html'), 400);
+      });
+    })();
+  </script>
+</body>
+</html>

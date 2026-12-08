@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Complaints — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">My Complaints</h2>
+          <p class="body-md text-muted">Track submitted service requests, assigned staff, and SLA resolution deadlines.</p>
+        </div>
+        <a href="./submit-complaint.html" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+          <span>New Complaint</span>
+        </a>
+      </div>
+
+      <section class="grid-kpis">
+        <article class="kpi-card"><span class="label-md text-muted">Total Submitted</span><div id="c-total" class="kpi-value text-main">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Pending / Assigned</span><div id="c-pending" class="kpi-value text-warning">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">In Progress</span><div id="c-progress" class="kpi-value text-secondary">0</div></article>
+        <article class="kpi-card"><span class="label-md text-muted">Resolved</span><div id="c-resolved" class="kpi-value text-success">0</div></article>
+      </section>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div class="input-icon-wrap" style="flex:1;min-width:220px;max-width:360px;">
+            <span class="material-symbols-outlined input-icon-left">search</span>
+            <input id="cmp-search" type="search" placeholder="Search by ID or subject..." class="input">
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <select id="cmp-status" class="select" style="width:auto;" aria-label="Filter by status">
+              <option value="ALL">All Statuses</option>
+              <option value="SUBMITTED">Submitted</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="OVERDUE">Overdue</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="REJECTED">Rejected</option>
+              <option value="REOPENED">Reopened</option>
+            </select>
+            <select id="cmp-cat" class="select" style="width:auto;" aria-label="Filter by category">
+              <option value="ALL">All Categories</option>
+              <option value="IT & Network">IT &amp; Network</option>
+              <option value="Hostel Maintenance">Hostel Maintenance</option>
+              <option value="Academic & Labs">Academic &amp; Labs</option>
+              <option value="Dining & Mess">Dining &amp; Mess</option>
+              <option value="Campus Security">Campus Security</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="cmp-table-wrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'My Complaints',
+        activeNav: 'complaints',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+
+      const mine = await VP.complaints.getForRole(user);
+      document.getElementById('c-total').textContent = mine.length;
+      document.getElementById('c-pending').textContent = mine.filter(c => ['SUBMITTED', 'ASSIGNED', 'REOPENED'].includes(c.status)).length;
+      document.getElementById('c-progress').textContent = mine.filter(c => c.status === 'IN_PROGRESS').length;
+      document.getElementById('c-resolved').textContent = mine.filter(c => c.status === 'RESOLVED').length;
+
+      function render() {
+        const q = document.getElementById('cmp-search').value.trim().toLowerCase();
+        const st = document.getElementById('cmp-status').value;
+        const cat = document.getElementById('cmp-cat').value;
+
+        const filtered = mine.filter(c => {
+          const eff = VP.complaints.effectiveStatus(c);
+          const matchSt = st === 'ALL' || eff === st;
+          const matchCat = cat === 'ALL' || c.category === cat;
+          const matchQ = !q || c.id.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q);
+          return matchSt && matchCat && matchQ;
+        });
+
+        const wrap = document.getElementById('cmp-table-wrap');
+        if (filtered.length === 0) {
+          wrap.innerHTML = VP.ui.emptyState(
+            'support_agent',
+            mine.length ? 'No matching complaints' : 'No complaints submitted yet',
+            mine.length ? 'Adjust your search or filter criteria.' : 'Submit a new complaint to track its status and SLA resolution deadline.',
+            '<a href="./submit-complaint.html" class="btn btn-primary btn-sm">Submit New Complaint</a>'
+          );
+          return;
+        }
+
+        wrap.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Subject</th><th>Category</th><th>Submitted</th><th>Assigned To</th><th>Status</th><th>SLA Deadline</th><th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(c => {
+                const eff = VP.complaints.effectiveStatus(c);
+                return `
+                  <tr>
+                    <td class="mono-sm text-secondary">${esc(c.id)}</td>
+                    <td class="text-main">${esc(c.subject)}</td>
+                    <td class="body-sm text-muted">${esc(c.category)}</td>
+                    <td class="mono-sm text-muted">${VP.ui.formatDate(c.createdAt)}</td>
+                    <td class="body-sm text-main">${esc(c.assignedToName || 'Unassigned')}</td>
+                    <td>${VP.ui.statusBadge(eff)}</td>
+                    <td class="mono-sm text-muted">${VP.ui.formatDateTime(c.slaDeadline)}</td>
+                    <td class="text-right"><a href="./complaint-details.html?id=${encodeURIComponent(c.id)}" class="label-md text-secondary">View Details</a></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('cmp-search').addEventListener('input', render);
+      document.getElementById('cmp-status').addEventListener('change', render);
+      document.getElementById('cmp-cat').addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

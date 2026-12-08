@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Inventory &amp; Assessment — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main style="max-width:1040px;">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="headline-lg text-main">Skill Inventory &amp; Assessment</h2>
+          <p class="body-md text-muted">Add skills or mark target role skills completed to recalculate your placement readiness score.</p>
+        </div>
+        <a href="./placement-readiness.html" class="btn btn-secondary btn-sm">Back to Readiness</a>
+      </div>
+
+      <form id="add-skill-form" class="card">
+        <h3 class="headline-sm text-main">Add Custom / Completed Skill</h3>
+        <div class="flex flex-wrap gap-3">
+          <input id="custom-skill-input" type="text" required placeholder="Enter a skill name (e.g. SQL, Docker, Python)" class="input" style="flex:1;min-width:220px;">
+          <button type="submit" class="btn btn-primary">Add Skill</button>
+        </div>
+      </form>
+
+      <section class="card">
+        <div class="flex items-center justify-between">
+          <h3 class="headline-md text-main">Your Completed Skills</h3>
+          <span id="owned-count" class="badge badge-secondary">0 Skills</span>
+        </div>
+        <div id="owned-list" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="headline-md text-main">Role &amp; Catalog Skill Checklist</h3>
+        <div id="checklist-box" class="divide-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script>
+    (async function () {
+      let user = await VP.nav.mountShell({
+        title: 'Skill Inventory',
+        activeNav: 'placement',
+        allowedRoles: ['STUDENT'],
+        breadcrumb: { label: 'Placement Readiness', path: 'pages/student/placement-readiness.html' }
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+
+      async function toggleSkill(skillName, add) {
+        user = VP.auth.getCurrentUser();
+        const current = new Set(user.skills || []);
+        const existingMatch = Array.from(current).find(s => s.toLowerCase() === skillName.toLowerCase());
+        if (add && !existingMatch) current.add(skillName);
+        if (!add && existingMatch) current.delete(existingMatch);
+        await VP.auth.updateCurrentUser({ skills: Array.from(current) });
+        await render();
+      }
+
+      async function render() {
+        user = VP.auth.getCurrentUser();
+        const owned = user.skills || [];
+        document.getElementById('owned-count').textContent = `${owned.length} Skills`;
+
+        const ownedList = document.getElementById('owned-list');
+        ownedList.innerHTML = owned.length
+          ? owned.map(s => `
+              <span class="badge badge-success" style="padding:5px 12px;">
+                <span>${esc(s)}</span>
+                <button type="button" data-remove="${esc(s)}" aria-label="Remove ${esc(s)}" style="background:none;border:none;color:inherit;cursor:pointer;font-weight:700;margin-left:4px;">×</button>
+              </span>
+            `).join('')
+          : '<span class="body-sm text-muted">No skills added yet. Add a skill above or toggle from the checklist below.</span>';
+
+        ownedList.querySelectorAll('[data-remove]').forEach(btn => {
+          btn.addEventListener('click', () => toggleSkill(btn.dataset.remove, false));
+        });
+
+        const { role } = await VP.placement.getStudentReadiness(user);
+        const catalogSkills = await VP.placement.getSkills();
+        const combinedNames = new Map();
+        (role?.requiredSkills || []).forEach(r => combinedNames.set(r.name.toLowerCase(), { name: r.name, meta: `Required for ${role.name} (Weight ${r.weight})` }));
+        catalogSkills.forEach(s => {
+          if (!combinedNames.has(s.name.toLowerCase())) {
+            combinedNames.set(s.name.toLowerCase(), { name: s.name, meta: `${s.domain} · Benchmark Level ${s.benchmarkLevel}/5` });
+          }
+        });
+
+        const ownedLower = new Set(owned.map(s => s.toLowerCase()));
+        const box = document.getElementById('checklist-box');
+        if (combinedNames.size === 0) {
+          box.innerHTML = VP.ui.emptyState('checklist', 'No role or catalog skills configured', 'Admins can configure job roles and skills, or you can add your own skills above.');
+          return;
+        }
+
+        box.innerHTML = Array.from(combinedNames.values()).map(item => {
+          const checked = ownedLower.has(item.name.toLowerCase());
+          return `
+            <label class="flex items-center justify-between gap-4" style="padding:12px 0;cursor:pointer;">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" class="checkbox skill-toggle" data-skill="${esc(item.name)}" ${checked ? 'checked' : ''}>
+                <div>
+                  <div class="label-md text-main">${esc(item.name)}</div>
+                  <div class="body-sm text-muted">${esc(item.meta)}</div>
+                </div>
+              </div>
+              ${checked ? '<span class="badge badge-success">Completed</span>' : '<span class="badge badge-neutral">Not Completed</span>'}
+            </label>
+          `;
+        }).join('');
+
+        box.querySelectorAll('.skill-toggle').forEach(cb => {
+          cb.addEventListener('change', () => toggleSkill(cb.dataset.skill, cb.checked));
+        });
+      }
+
+      document.getElementById('add-skill-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('custom-skill-input');
+        const val = input.value.trim();
+        if (!val) return;
+        toggleSkill(val, true);
+        input.value = '';
+        VP.ui.showToast(`Added "${val}" to your skill inventory.`, 'success');
+      });
+
+      await render();
+    })();
+  </script>
+</body>
+</html>

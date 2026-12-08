@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — VidyaPravah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+  <div id="app-shell">
+    <main>
+      <!-- Welcome Summary Banner -->
+      <section class="card">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="stu-welcome" class="headline-lg text-main">Welcome</h2>
+              <span id="stu-res-badge" class="badge badge-secondary">—</span>
+            </div>
+            <p id="stu-meta" class="body-md text-muted">—</p>
+          </div>
+          <a href="./attendance-qr-scanner.html" class="btn btn-primary">
+            <span class="material-symbols-outlined" style="font-size:18px;">qr_code_scanner</span>
+            <span>Mark Attendance</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4 KPI Cards -->
+      <section class="grid-kpis" aria-label="Key Metrics">
+        <article class="kpi-card">
+          <div class="flex items-center justify-between">
+            <span class="label-md text-muted">Attendance</span>
+            <span class="material-symbols-outlined text-success">fact_check</span>
+          </div>
+          <div>
+            <div id="kpi-att" class="kpi-value text-main">0%</div>
+            <p id="kpi-att-sub" class="body-sm text-muted">0 sessions attended</p>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="flex items-center justify-between">
+            <span class="label-md text-muted">Placement Readiness</span>
+            <span class="material-symbols-outlined text-secondary">trending_up</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="kpi-place" class="kpi-value text-main">0%</span>
+              <span id="kpi-place-role" class="label-sm text-secondary truncate">No target role</span>
+            </div>
+            <div class="progress-track"><div id="kpi-place-bar" class="progress-fill" style="width:0%"></div></div>
+            <p id="kpi-cgpa-sub" class="body-sm text-muted">Skill match only · CGPA tracked separately</p>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="flex items-center justify-between">
+            <span class="label-md text-muted">Open Complaints</span>
+            <span class="material-symbols-outlined text-warning">report_problem</span>
+          </div>
+          <div>
+            <div id="kpi-cmp" class="kpi-value text-main">0</div>
+            <p id="kpi-cmp-sub" class="body-sm text-muted">No open tickets</p>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="flex items-center justify-between">
+            <span class="label-md text-muted">Hostel Gate Pass</span>
+            <span class="material-symbols-outlined text-secondary">qr_code_2</span>
+          </div>
+          <div>
+            <div id="kpi-gp" class="kpi-value text-main">—</div>
+            <p id="kpi-gp-sub" class="body-sm text-muted">—</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="flex flex-col gap-3">
+        <h2 class="headline-md text-main">Quick Actions</h2>
+        <div class="grid-3">
+          <a href="./submit-complaint.html" class="card-interactive">
+            <div class="icon-tile"><span class="material-symbols-outlined text-primary">add_comment</span></div>
+            <div class="min-w-0">
+              <div class="headline-sm text-main">Submit Complaint</div>
+              <div class="body-sm text-muted truncate">Report hostel, network, or lab issues</div>
+            </div>
+          </a>
+          <a href="./apply-gate-pass.html" class="card-interactive">
+            <div class="icon-tile"><span class="material-symbols-outlined text-secondary">departure_board</span></div>
+            <div class="min-w-0">
+              <div class="headline-sm text-main">Apply for Gate Pass</div>
+              <div class="body-sm text-muted truncate">Hostelers only (H1 / H2)</div>
+            </div>
+          </a>
+          <a href="./placement-readiness.html" class="card-interactive">
+            <div class="icon-tile"><span class="material-symbols-outlined text-secondary">analytics</span></div>
+            <div class="min-w-0">
+              <div class="headline-sm text-main">Placement Readiness</div>
+              <div class="body-sm text-muted truncate">Inspect skill gaps and courses</div>
+            </div>
+          </a>
+          <a href="./attendance-qr-scanner.html" class="card-interactive">
+            <div class="icon-tile"><span class="material-symbols-outlined text-success">face_retouching_natural</span></div>
+            <div class="min-w-0">
+              <div class="headline-sm text-main">Mark Attendance</div>
+              <div class="body-sm text-muted truncate">Scan class QR &amp; verify liveness</div>
+            </div>
+          </a>
+          <a href="./study-materials.html" class="card-interactive">
+            <div class="icon-tile"><span class="material-symbols-outlined text-secondary">folder_open</span></div>
+            <div class="min-w-0">
+              <div class="headline-sm text-main">Study Materials</div>
+              <div class="body-sm text-muted truncate">Access academic resource links</div>
+            </div>
+          </a>
+          <a href="./help-a-friend.html" class="card-interactive">
+            <div class="icon-tile"><span class="material-symbols-outlined text-primary">volunteer_activism</span></div>
+            <div class="min-w-0">
+              <div class="headline-sm text-main">Help-a-Friend</div>
+              <div class="body-sm text-muted truncate">Peer assistance (Prototype Mock OTP)</div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Notices & Activity -->
+      <div class="grid-12">
+        <section class="card col-span-7" style="padding:0;overflow:hidden;">
+          <div class="card-header" style="padding:16px 20px;">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-secondary">campaign</span>
+              <h2 class="headline-md text-main">Recent Notices</h2>
+            </div>
+            <a href="./notice-feed.html" class="label-md text-secondary">View All</a>
+          </div>
+          <div id="dash-notices" class="divide-list"></div>
+        </section>
+
+        <section class="card col-span-5" style="padding:0;overflow:hidden;">
+          <div class="card-header" style="padding:16px 20px;">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">history</span>
+              <h2 class="headline-md text-main">Recent Activity</h2>
+            </div>
+            <a href="./activity-history.html" class="label-md text-secondary">Full Log</a>
+          </div>
+          <div id="dash-activity" style="padding:16px 20px;"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/modules/complaints.js"></script>
+  <script src="../../js/modules/gatepasses.js"></script>
+  <script src="../../js/modules/placement.js"></script>
+  <script src="../../js/modules/attendance.js"></script>
+  <script src="../../js/modules/campus.js"></script>
+  <script>
+    (async function () {
+      const user = await VP.nav.mountShell({
+        title: 'Student Dashboard',
+        activeNav: 'dashboard',
+        allowedRoles: ['STUDENT']
+      });
+      if (!user) return;
+      const esc = VP.ui.escapeHtml;
+
+      document.getElementById('stu-welcome').textContent = `Welcome, ${user.fullName}`;
+      const resLabel = user.studentType === 'HOSTELER' ? `Hosteler · ${user.hostel || 'H1'}` : 'Day Scholar';
+      document.getElementById('stu-res-badge').textContent = resLabel;
+      document.getElementById('stu-meta').textContent = `${user.department || 'General'} · Roll ${user.rollNumber || 'N/A'} · Reg ${user.registrationNumber || 'N/A'}`;
+
+      const [allSessions, myRecsAll, readiness, myComplaints, myPassesAll, allNotices, allActs] = await Promise.all([
+        VP.attendance.getSessions().catch(() => []),
+        VP.attendance.getRecords().catch(() => []),
+        VP.placement.getStudentReadiness(user).catch(() => ({ score: 0, role: null })),
+        VP.complaints.getForRole(user).catch(() => []),
+        user.studentType === 'HOSTELER' ? VP.gatePasses.getAllPasses().catch(() => []) : Promise.resolve([]),
+        VP.campus.getNotices().catch(() => []),
+        VP.api.get('/dashboards/activity').catch(() => [])
+      ]);
+
+      // Attendance KPI
+      const myRecs = myRecsAll.filter(r => r.studentId === user.id && r.status === 'PRESENT');
+      const attPct = allSessions.length > 0 ? Math.round((myRecs.length / allSessions.length) * 100) : 0;
+      document.getElementById('kpi-att').textContent = `${attPct}%`;
+      document.getElementById('kpi-att-sub').textContent = `${myRecs.length} of ${allSessions.length} active/past sessions`;
+
+      // Placement KPI
+      document.getElementById('kpi-place').textContent = `${readiness.score}%`;
+      document.getElementById('kpi-place-role').textContent = readiness.role ? readiness.role.name : 'No roles defined yet';
+      document.getElementById('kpi-place-bar').style.width = `${readiness.score}%`;
+      document.getElementById('kpi-cgpa-sub').textContent = `CGPA: ${user.cgpa ? Number(user.cgpa).toFixed(2) : 'Not set'} (tracked separately)`;
+
+      // Complaints KPI
+      const openComplaints = myComplaints.filter(c => !['RESOLVED', 'REJECTED'].includes(c.status));
+      document.getElementById('kpi-cmp').textContent = String(openComplaints.length);
+      document.getElementById('kpi-cmp-sub').textContent = openComplaints.length
+        ? `${myComplaints.length} total submitted`
+        : 'No open complaints';
+
+      // Gate Pass KPI
+      if (user.studentType !== 'HOSTELER') {
+        document.getElementById('kpi-gp').textContent = 'Restricted';
+        document.getElementById('kpi-gp-sub').textContent = 'Day Scholars cannot request gate passes';
+      } else {
+        const myPasses = myPassesAll.filter(p => p.studentId === user.id);
+        const activeQr = myPasses.find(p => p.status === 'APPROVED' && !p.qrUsed);
+        const pending = myPasses.filter(p => p.status === 'PENDING');
+        if (activeQr) {
+          document.getElementById('kpi-gp').textContent = 'QR Active';
+          document.getElementById('kpi-gp-sub').textContent = `Pass ${activeQr.id} ready for exit`;
+        } else if (pending.length) {
+          document.getElementById('kpi-gp').textContent = `${pending.length} Pending`;
+          document.getElementById('kpi-gp-sub').textContent = 'Awaiting Warden review';
+        } else {
+          document.getElementById('kpi-gp').textContent = 'None';
+          document.getElementById('kpi-gp-sub').textContent = `${myPasses.length} total pass requests`;
+        }
+      }
+
+      // Notices
+      const notices = allNotices.slice(0, 4);
+      const nBox = document.getElementById('dash-notices');
+      nBox.innerHTML = notices.length
+        ? notices.map(n => `
+            <a href="./notice-details.html?id=${encodeURIComponent(n.id)}" class="flex items-center justify-between gap-3" style="padding:14px 20px;">
+              <div class="min-w-0">
+                <div class="headline-sm text-main truncate">${esc(n.title)}</div>
+                <div class="body-sm text-muted">${esc(n.authorName)} · ${esc(n.subject)} · ${VP.ui.formatDate(n.createdAt)}</div>
+              </div>
+              <span class="badge badge-secondary">Read</span>
+            </a>
+          `).join('')
+        : VP.ui.emptyState('campaign', 'No notices yet', 'Notices published by Teachers or Admins will appear here.');
+
+      // Activity
+      const acts = allActs.slice(0, 5);
+      const aBox = document.getElementById('dash-activity');
+      aBox.innerHTML = acts.length
+        ? `<div class="flex flex-col gap-3">${acts.map(a => `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="label-md text-main truncate">${esc(a.action)}</div>
+                <div class="body-sm text-muted truncate">${esc(a.summary || a.detail || '')}</div>
+              </div>
+              <span class="mono-sm text-muted">${VP.ui.formatDate(a.timestamp || a.createdAt)}</span>
+            </div>
+          `).join('')}</div>`
+        : VP.ui.emptyState('history', 'No activity recorded yet', 'Your complaint, gate pass, and attendance actions will appear here.');
+    })();
+  </script>
+</body>
+</html>

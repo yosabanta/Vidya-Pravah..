@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Gate Passes — VidyaPravah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#07070F',
+        'on-background': '#F5F3FF',
+        'surface': '#11111F',
+        'on-surface': '#F5F3FF',
+        'surface-elevated': '#18182D',
+        'on-surface-elevated': '#F5F3FF',
+        'surface-muted': '#0C0C18',
+        'on-surface-muted': '#9CA3C7',
+        'border': '#2A2A4A',
+        'outline': '#2A2A4A',
+        'text-muted': '#9CA3C7',
+        'primary': '#FF2E97',
+        'on-primary': '#07070F',
+        'primary-container': '#3B0D27',
+        'on-primary-container': '#FFD6E8',
+        'secondary': '#00E5FF',
+        'on-secondary': '#07070F',
+        'secondary-container': '#08303B',
+        'on-secondary-container': '#CCF9FF',
+        'success': '#39FF14',
+        'on-success': '#07070F',
+        'success-container': '#0E3308',
+        'on-success-container': '#D4FFCC',
+        'warning': '#FFE600',
+        'on-warning': '#07070F',
+        'warning-container': '#332E05',
+        'on-warning-container': '#FFF9CC',
+        'danger': '#E11D48',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#3B0816',
+        'on-danger-container': '#FFD6E0',
+        'glow-accent': '#B026FF',
+        'on-glow-accent': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;overflow:hidden;white-space:nowrap;vertical-align:middle;}</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex sticky top-0 min-h-[1024px] w-[260px] shrink-0 bg-surface border-r border-border flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 pt-1"><div class="w-9 h-9 rounded bg-primary-container border border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-primary">hub</span></div><div><div class="font-headline text-headline-sm text-on-surface">VidyaPravah</div><div class="font-label text-label-sm text-on-surface-muted">Student · Hosteler H1</div></div></div>
+        <nav class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-md">Dashboard</span></a>
+          <a href="../student-complaints/StudentComplaints.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">support_agent</span><span class="font-label text-label-md">My Complaints</span></a>
+          <a href="#gate-pass" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container/70 border border-primary/50 text-on-surface shadow-[0_0_14px_rgba(255,46,151,0.18)]"><span class="material-symbols-outlined text-[20px] text-primary">qr_code_2</span><span class="font-label text-label-lg">Gate Pass</span></a>
+          <a href="../placement-dashboard/PlacementReadinessDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">insights</span><span class="font-label text-label-md">Placement Readiness</span></a>
+          <a href="../attendance-history/AttendanceHistory.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">face</span><span class="font-label text-label-md">Attendance</span></a>
+        </nav>
+      </div>
+      <div class="px-2 py-2 rounded bg-surface-muted border border-border text-body-sm text-on-surface-muted">Hosteler-only module (H1/H2). Day scholars do not see Gate Pass.</div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-4 sm:px-6 flex items-center justify-between">
+        <h1 class="font-headline text-headline-md text-on-surface">My Gate Passes</h1>
+        <a href="../apply-gate-pass/ApplyGatePass.html" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md shadow-[0_0_18px_rgba(255,46,151,0.28)]"><span class="material-symbols-outlined text-[18px]">add</span>Apply for Gate Pass</a>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1440px] mx-auto p-4 sm:p-6 flex flex-col gap-6">
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <article class="bg-surface border border-border rounded-md p-5"><span class="font-label text-label-md text-on-surface-muted">Active Approved Pass</span><div class="mt-2 font-headline text-headline-lg text-success">GP-904</div><p class="text-body-sm text-on-surface-muted mt-1">One-time QR ready for exit</p></article>
+          <article class="bg-surface border border-border rounded-md p-5"><span class="font-label text-label-md text-on-surface-muted">Pending Warden Review</span><div class="mt-2 font-headline text-headline-lg text-warning">1</div><p class="text-body-sm text-on-surface-muted mt-1">H1 Boys Hostel</p></article>
+          <article class="bg-surface border border-border rounded-md p-5"><span class="font-label text-label-md text-on-surface-muted">Past Passes (Sem 6)</span><div class="mt-2 font-headline text-headline-lg text-on-surface">8</div><p class="text-body-sm text-on-surface-muted mt-1">Illustrative prototype count</p></article>
+        </section>
+
+        <section class="bg-surface border border-border rounded-md overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-border bg-surface-muted">
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Pass ID</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Reason</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Departure</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Expected Return</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-muted">Status</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-muted text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary">GP-904</td>
+                <td class="px-4 py-3.5 text-body-md text-on-surface">Weekend Home Visit</td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-muted">07 Dec, 16:00</td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-muted">08 Dec, 21:00</td>
+                <td class="px-4 py-3.5"><span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm">Approved</span></td>
+                <td class="px-4 py-3.5 text-right"><a href="../approved-gate-pass/ApprovedGatePassQR.html" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">View QR Pass</a></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary">GP-908</td>
+                <td class="px-4 py-3.5 text-body-md text-on-surface">Medical Appointment (City Clinic)</td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-muted">10 Dec, 10:00</td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-muted">10 Dec, 15:00</td>
+                <td class="px-4 py-3.5"><span class="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning/30 font-label text-label-sm">Pending</span></td>
+                <td class="px-4 py-3.5 text-right"><span class="font-body text-body-sm text-on-surface-muted">Awaiting Warden</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary">GP-872</td>
+                <td class="px-4 py-3.5 text-body-md text-on-surface">Local Errand</td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-muted">29 Nov, 14:00</td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-muted">29 Nov, 19:00</td>
+                <td class="px-4 py-3.5"><span class="px-2.5 py-1 rounded-full bg-surface-elevated text-on-surface-muted border border-border font-label text-label-sm">Used &amp; Closed</span></td>
+                <td class="px-4 py-3.5 text-right"><span class="font-body text-body-sm text-on-surface-muted">QR Consumed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

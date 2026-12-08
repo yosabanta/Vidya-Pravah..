@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile — VidyaPravah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#07070F',
+        'on-background': '#F5F3FF',
+        'surface': '#11111F',
+        'on-surface': '#F5F3FF',
+        'surface-elevated': '#18182D',
+        'on-surface-elevated': '#F5F3FF',
+        'surface-muted': '#0C0C18',
+        'on-surface-muted': '#9CA3C7',
+        'border': '#2A2A4A',
+        'outline': '#2A2A4A',
+        'text-muted': '#9CA3C7',
+        'primary': '#FF2E97',
+        'on-primary': '#07070F',
+        'primary-container': '#3B0D27',
+        'on-primary-container': '#FFD6E8',
+        'secondary': '#00E5FF',
+        'on-secondary': '#07070F',
+        'secondary-container': '#08303B',
+        'on-secondary-container': '#CCF9FF',
+        'success': '#39FF14',
+        'on-success': '#07070F',
+        'success-container': '#0E3308',
+        'on-success-container': '#D4FFCC',
+        'warning': '#FFE600',
+        'on-warning': '#07070F',
+        'warning-container': '#332E05',
+        'on-warning-container': '#FFF9CC',
+        'danger': '#E11D48',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#3B0816',
+        'on-danger-container': '#FFD6E0',
+        'glow-accent': '#B026FF',
+        'on-glow-accent': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-background/80 z-30 hidden lg:hidden" aria-hidden="true"></div>
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-[260px] shrink-0 bg-surface border-r border-border flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-4">
+        <div class="flex items-center justify-between gap-2 px-2 pt-1">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded bg-primary-container border border-primary/40 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">hub</span></div>
+            <div class="flex flex-col min-w-0 sidebar-label"><span class="font-headline text-headline-sm text-on-surface truncate">VidyaPravah</span><span class="font-label text-label-sm text-on-surface-muted truncate">Student Portal</span></div>
+          </div>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close menu" class="lg:hidden w-8 h-8 rounded bg-surface-muted border border-border text-on-surface-muted flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <nav class="flex flex-col gap-1" aria-label="Student Modules">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-md">Dashboard</span></a>
+          <a href="../student-complaints/StudentComplaints.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">support_agent</span><span class="font-label text-label-md">My Complaints</span></a>
+          <a href="../student-gate-passes/StudentMyGatePasses.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">qr_code_2</span><span class="font-label text-label-md">Gate Pass</span></a>
+          <a href="../placement-dashboard/PlacementReadinessDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">insights</span><span class="font-label text-label-md">Placement Readiness</span></a>
+          <a href="../attendance-history/AttendanceHistory.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">face</span><span class="font-label text-label-md">Attendance</span></a>
+          <a href="../notice-feed/NoticeFeed.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">campaign</span><span class="font-label text-label-md">Notices</span></a>
+          <a href="../study-materials/StudyMaterialsLibrary.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">menu_book</span><span class="font-label text-label-md">Study Materials</span></a>
+          <a href="../help-a-friend/HelpAFriendDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">diversity_3</span><span class="font-label text-label-md">Help-a-Friend</span></a>
+          <a href="#profile" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container/70 border border-primary/50 text-on-surface shadow-[0_0_14px_rgba(255,46,151,0.18)]"><span class="material-symbols-outlined text-[20px] text-primary">person</span><span class="font-label text-label-lg">Profile</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden w-10 h-10 rounded bg-surface-muted border border-border text-on-surface flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">menu</span></button>
+          <h1 class="font-headline text-headline-md text-on-surface">Student Profile</h1>
+        </div>
+        <a href="../edit-student-profile/EditStudentProfile.html" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md shadow-[0_0_18px_rgba(255,46,151,0.28)]">Edit Profile</a>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1100px] mx-auto p-4 sm:p-6 flex flex-col gap-6">
+        <section class="bg-surface border border-border rounded-md p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full bg-secondary-container border border-secondary/40 flex items-center justify-center shrink-0">
+              <span class="font-headline text-headline-lg text-secondary">AS</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-lg text-on-surface">Aarav Sharma (Illustrative)</h2>
+              <p class="font-body text-body-md text-on-surface-muted">B.Tech Computer Science &amp; Engineering · Semester 6</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm self-start sm:self-center">Hosteler · H1</span>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-4">
+            <h3 class="font-headline text-headline-md text-on-surface">Academic &amp; Identity</h3>
+            <dl class="flex flex-col gap-3">
+              <div class="flex justify-between border-b border-border pb-2"><dt class="text-body-sm text-on-surface-muted">Roll Number</dt><dd class="font-mono text-mono-sm text-secondary">22CS0418</dd></div>
+              <div class="flex justify-between border-b border-border pb-2"><dt class="text-body-sm text-on-surface-muted">Registration ID</dt><dd class="font-mono text-mono-sm text-on-surface">REG-2022-8841</dd></div>
+              <div class="flex justify-between border-b border-border pb-2"><dt class="text-body-sm text-on-surface-muted">Institutional Email</dt><dd class="text-body-sm text-on-surface">aarav.sharma@vidyapravah.edu</dd></div>
+              <div class="flex justify-between"><dt class="text-body-sm text-on-surface-muted">Current CGPA</dt><dd class="font-mono text-mono-sm text-secondary">8.42</dd></div>
+            </dl>
+          </section>
+
+          <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-4">
+            <h3 class="font-headline text-headline-md text-on-surface">Biometric &amp; Hostel Status</h3>
+            <dl class="flex flex-col gap-3">
+              <div class="flex justify-between border-b border-border pb-2"><dt class="text-body-sm text-on-surface-muted">Residence Category</dt><dd class="text-body-sm text-on-surface">Hosteler (H1 Boys Hostel)</dd></div>
+              <div class="flex justify-between border-b border-border pb-2"><dt class="text-body-sm text-on-surface-muted">Face Descriptor</dt><dd class="font-label text-label-sm text-success">Enrolled (Local Consent)</dd></div>
+              <div class="flex justify-between"><dt class="text-body-sm text-on-surface-muted">Target Placement Role</dt><dd class="text-body-sm text-on-surface">Backend Engineer</dd></div>
+            </dl>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <a href="../face-data-deletion/FaceDataDeletion.html" class="px-3 py-1.5 rounded bg-danger-container text-on-danger-container border border-danger/40 font-label text-label-sm">Request Face Data Deletion</a>
+              <a href="../student-activity/StudentActivityHistory.html" class="px-3 py-1.5 rounded bg-surface-elevated border border-border text-secondary font-label text-label-sm">View Activity History</a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+  </script>
+
+
+</body></html>
